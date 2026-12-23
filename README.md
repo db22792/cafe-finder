@@ -62,3 +62,6 @@ Serve the folder (the `/api/*` proxies need Vercel or `vercel dev`; without them
 python3 -m http.server 8000
 # then visit http://localhost:8000
 ```
+
+## v8.1 card fix (23 Dec 2026)
+Device check found cafe cards collapsed into unreadable thin strips again. Fixed with a final CSS override block at the end of `brew.css` (stylesheet extracted from `index.html`): `#list.grid` rows fixed 152px, cards fixed 152px height (list view 104px), reveal fallback timer so cards become visible even if IntersectionObserver fails, toolbar subtitle wraps fully. Geometry at 1366x577 leaves room for 2 rows = 6 cards fully visible. Tests 21/21.

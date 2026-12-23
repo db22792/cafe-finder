@@ -351,7 +351,7 @@ function observeReveal(el){
  if(!revealObs)revealObs=new IntersectionObserver(entries=>{
   for(const en of entries)if(en.isIntersecting){en.target.classList.add("in");revealObs.unobserve(en.target)}
  },{threshold:0.08,rootMargin:"0px 0px -4% 0px"});
- revealObs.observe(el);
+ revealObs.observe(el);setTimeout(()=>el.classList.add("in"),900);
 }
 function renderTop5(){
  const box=$("#top5List");if(!box)return;
