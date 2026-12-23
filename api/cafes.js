@@ -1,4 +1,4 @@
-// Cafe Finder cafe proxy — queries OpenStreetMap Overpass server-side so the
+// BrewOS cafe proxy — queries OpenStreetMap Overpass server-side so the
 // browser only ever talks same-origin. Strict validation, rate limiting,
 // security headers, generic errors, no secrets, no wildcard CORS.
 "use strict";
@@ -47,7 +47,7 @@ async function queryMirror(url, q, signal) {
     method: "POST",
     headers: {
       "Content-Type": "application/x-www-form-urlencoded",
-      "User-Agent": "CafeFinder/3.0 (Daksh Bisht portfolio project)",
+      "User-Agent": "BrewOS/6.0 (Daksh Bisht portfolio project)",
     },
     body: "data=" + encodeURIComponent(q),
     signal,

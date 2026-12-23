@@ -1,0 +1,19 @@
+{
+  "project": "BrewOS (formerly Cafe Finder)",
+  "bla": {
+    "repo": "https://github.com/qybaihe/bla",
+    "package": "bla-agents",
+    "versionTested": "3.10.20",
+    "intensityTested": "stealth",
+    "target": "app.js",
+    "output": "app.hardened.js",
+    "shipHardened": false,
+    "evidence": "23 Dec 2026: BLA stealth output 347,033 bytes vs 74,102 source (4.7x), gzip 67,832 vs 20,909 (3.2x). Functional jsdom boot passed (22 cards) but bloat + embedded decoy trigger-payload text is not sane for a public portfolio site with no secrets; readable source is the showcase. Shipped alternative: terser-minified app.min.js (66,379 bytes, gzip 18,736) + strict CSP/security headers + same-origin validated APIs. Re-run scripts/harden.sh to regenerate; flip shipHardened only if size/perf/tests pass."
+  },
+  "minify": {
+    "tool": "terser",
+    "input": "app.js",
+    "output": "app.min.js",
+    "options": "-c -m"
+  }
+}

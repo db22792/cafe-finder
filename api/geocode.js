@@ -1,4 +1,4 @@
-// Cafe Finder geocode proxy — area-name search via Nominatim, server-side,
+// BrewOS geocode proxy — area-name search via Nominatim, server-side,
 // so the browser only ever talks same-origin. Strict input validation,
 // rate limiting, caching, generic errors, no wildcard CORS, no secrets.
 "use strict";
@@ -71,7 +71,7 @@ module.exports = async (req, res) => {
     const upstream = await fetch(url, {
       headers: {
         "Accept": "application/json",
-        "User-Agent": "CafeFinder/3.0 (Daksh Bisht portfolio project)",
+        "User-Agent": "BrewOS/6.0 (Daksh Bisht portfolio project)",
       },
       signal: ctrl.signal,
     });
