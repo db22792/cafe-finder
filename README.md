@@ -5,9 +5,11 @@ Find your next favourite cafe — real cafes near any area, sorted your way, wit
 **Live:** https://cafe-finder-public.vercel.app/
 **Built by:** Daksh Bisht (Kharghar) · [Portfolio](https://daksh-bisht-portfolio.vercel.app/)
 
-## What it does (v3 · Mint Fresh)
+## What it does (v4 · Cafe Finder OS — tablet interface)
 
-- **Mint Fresh theme** — soft mint + cream, coral accents, rounded bubbly cards, matcha hero illustration, playful sticker touches, card stagger/hover/heart-pop animations (reduced-motion respected), and a **dark-mode toggle** (mint-dark, choice saved). Card headers are colour/icon patterns — never generic photos pretending to be a specific cafe.
+- **Tablet OS interface (v4)** — the whole site is a fun tablet operating system in the browser: mint wallpaper with decorative matcha photo + floating blobs, a glass **status bar** with a real live clock/date, language and dark-mode controls, a **home screen** with widgets (clock, Cafe of the day, stats, search) and an app-icon grid, and a floating glass **dock** with running-indicator dots and hover magnification. Apps open as rounded **windows** with traffic-light close/minimise/maximise buttons — drag them by the title bar on tablet/desktop, stack several at once, minimise to the dock, maximise to fill the screen, Esc closes the focused window. On phones windows become full-screen sheets. The **Cafes app opens by default** so real cafe cards are visible immediately.
+- **Apps** — Cafes (search, quick areas, radius, sort, filters, grid/list, cards, detail sheet), Map (street-level OpenStreetMap/Google toggle + Top 5 nearest), Favourites (saved list + copy), Surprise (slot-machine cafe picker), Areas (big area tiles), Recently Viewed, and Settings (4 languages, theme, install hint, honest data note). Animations are transform/opacity-only vanilla CSS/JS (window open/close/minimise, icon bounce, dock magnification, card scroll-reveal + desktop tilt, heart burst, skeleton shimmer) and fully respect `prefers-reduced-motion`. No CDN libraries.
+- **Mint Fresh theme** — soft mint + cream, coral accents, rounded bubbly cards, and a **dark-mode toggle** (mint-dark, choice saved). The light cream Mint Fresh look is the default on a first visit; dark mode starts only if you explicitly switch to it. The matcha/croissant/interior photos are decorative cafe vibes only (labelled as such, packed as WebP data URIs in `assets/photo-*.js` so the full project including images lives in this repo) — never presented as a specific cafe; cafe card headers stay colour/icon patterns.
 - **Instant real list** — 85 real named cafes within 18 km of Kharghar (Kharghar, Belapur, Nerul, Seawoods, Kamothe, Panvel side and beyond, as OpenStreetMap lists them) are embedded in `cafes-data.js`, fetched from OpenStreetMap on **23 Dec 2026**. The list renders instantly from this saved list with **zero network dependency**, labelled with its saved date.
 - **Live refresh in background** — same-origin serverless proxies (`api/cafes.js`, `api/geocode.js`) talk to Overpass/Nominatim server-side. If every live service fails, the saved real list stays on screen — a working list is never replaced by an error. No fake ratings, prices or made-up places.
 - **Search any area** — area search via the geocode proxy, **quick area chips** (Kharghar, Belapur, Nerul, Seawoods, Kamothe, Panvel — instant from the saved list), or **Use my location** (browser geolocation, only when you tap it).
@@ -15,7 +17,7 @@ Find your next favourite cafe — real cafes near any area, sorted your way, wit
 - **More filters** — Favourites, Open now, Wi-Fi, Outdoor seating, Takeaway, Wheelchair accessible, Has phone (multi-select, only from real OSM tags), plus text filter with cafe-name suggestions.
 - **Surprise me + Cafe of the day** — random pick from your current list, and a deterministic daily pick from the saved real list.
 - **Stats bar** — cafes shown, nearest distance, favourites count. **Copy favourites list** with directions links.
-- **Map toggle** — OpenStreetMap or Google Maps view centred on your search, plus per-cafe **walking and driving Google Maps directions**.
+- **Map toggle** — OpenStreetMap (street-level framing around your search centre, widening gently with radius) or Google Maps view, plus per-cafe **walking and driving Google Maps directions**.
 - **Cafe details** — address, opening hours, phone, website and cuisine, shown only when OpenStreetMap actually lists them; copy address, call, share. **Recently viewed** and **favourites** stay on this device only.
 - **4 languages** — English, Hindi, Hinglish, Marathi (all UI strings), choice saved.
 - **Installable** — PWA manifest + Add to Home Screen hint. (No APK; it is a web app.)
@@ -38,7 +40,7 @@ Find your next favourite cafe — real cafes near any area, sorted your way, wit
 
 ## Tech
 
-Vanilla HTML/CSS/JavaScript: `index.html` + embedded dataset `cafes-data.js` (+ `manifest.json`, `icon.svg`, `vercel.json` security/no-cache headers), plus two Vercel serverless functions `api/cafes.js` and `api/geocode.js`. No framework, no build step.
+Vanilla HTML/CSS/JavaScript: `index.html` (tablet OS shell + window manager) + embedded dataset `cafes-data.js` + decorative WebP photos packed in `assets/photo-*.js` (self-hosted data URIs, so the CSP stays tight and the repo is complete as text) (+ `manifest.json`, `icon.svg`, `vercel.json` security/no-cache headers), plus two Vercel serverless functions `api/cafes.js` and `api/geocode.js`. No framework, no build step.
 Data: © OpenStreetMap contributors (ODbL) via Overpass API and Nominatim.
 
 ## Run locally
