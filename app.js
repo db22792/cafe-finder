@@ -1,5 +1,5 @@
 "use strict";
-/* Cafe Finder OS v4 — tablet OS interface by Daksh Bisht.
+/* Cafe Finder OS v4.1 — tablet OS interface by Daksh Bisht.
    Embedded real OSM list renders instantly in the Cafes window; live
    refresh + geocoding go through same-origin validated proxies only.
    All OSM text is untrusted: rendered only via textContent. Photos are
@@ -16,7 +16,7 @@ if(!["near","az","open"].includes(sortMode))sortMode="near";
 let viewMode=localStorage.getItem("cafeFinderView")||"grid";
 if(!["grid","list"].includes(viewMode))viewMode="grid";
 let theme="light";
-try{theme=localStorage.getItem("cafeFinderTheme")==="dark"?"dark":"light"}catch(e){}
+try{if(!localStorage.getItem("cafeFinderThemeV41")){localStorage.setItem("cafeFinderTheme","light");localStorage.setItem("cafeFinderThemeV41","1")}else theme=localStorage.getItem("cafeFinderTheme")==="dark"?"dark":"light"}catch(e){}
 let favs={},recent=[];
 try{favs=JSON.parse(localStorage.getItem("cafeFinderFavsV1")||"{}")||{}}catch(e){favs={}}
 try{recent=JSON.parse(localStorage.getItem("cafeFinderRecentV1")||"[]")||[]}catch(e){recent=[]}
@@ -35,11 +35,9 @@ let toastTimer=null;
 function toast(msg){const el=$("#toast");el.textContent=msg;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2600)}
 function applyTheme(){
  document.documentElement.dataset.theme=theme;
- const b=$("#themeBtn");
- b.setAttribute("aria-pressed",String(theme==="dark"));
  const nextLabel=t(theme==="dark"?"switchLight":"switchDark");
- b.textContent=(theme==="dark"?"☀️ ":"🌙 ")+nextLabel;
- b.setAttribute("aria-label",nextLabel);
+ const cc=$("#ccDark");
+ if(cc){cc.setAttribute("aria-pressed",String(theme==="dark"));const cl=$("#ccDarkLabel");if(cl)cl.textContent=nextLabel;const ci=cc.querySelector(".ccic");if(ci)ci.textContent=theme==="dark"?"☀️":"🌙"}
  const b2=$("#themeBtn2");
  if(b2){b2.textContent=(theme==="dark"?"☀️ ":"🌙 ")+nextLabel;b2.setAttribute("aria-pressed",String(theme==="dark"))}
  const meta=document.querySelector('meta[name="theme-color"]');
@@ -58,10 +56,10 @@ document.querySelectorAll("[data-lang]").forEach(b=>b.addEventListener("click",(
 }));
 function toggleTheme(){
  theme=theme==="dark"?"light":"dark";
- try{localStorage.setItem("cafeFinderTheme",theme)}catch(e){}
+ try{localStorage.setItem("cafeFinderTheme",theme);localStorage.setItem("cafeFinderThemeV41","1")}catch(e){}
  applyTheme();
 }
-$("#themeBtn").addEventListener("click",toggleTheme);
+
 const themeBtn2=$("#themeBtn2");if(themeBtn2)themeBtn2.addEventListener("click",toggleTheme);
 function haversine(a,b,c,d){const R=6371000,p=Math.PI/180;const x=(c-a)*p,y=(d-b)*p;const h=Math.sin(x/2)**2+Math.cos(a*p)*Math.cos(c*p)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
 function fmtDist(m){return m<1000?Math.round(m/10)*10+" m":(m/1000).toFixed(m<10000?1:0)+" km"}
@@ -696,6 +694,12 @@ function openApp(app){
  document.querySelectorAll("[data-dock]").forEach(d=>{
   if(d.dataset.dock===app)d.classList.add("running");
  });
+ try{
+  if(w.style.top){
+   const r=w.getBoundingClientRect(),dockTop=window.innerHeight-108;
+   if(r.bottom>dockTop)w.style.top=Math.max(56,parseFloat(w.style.top)-(r.bottom-dockTop))+"px";
+  }
+ }catch(e){}
  if(app==="surprise")setTimeout(slotSpin,350);
  if(app==="cafes"){const inp=$("#areaInput");if(inp&&window.innerWidth>680)inp.focus({preventScroll:true})}
 }
@@ -709,8 +713,16 @@ function closeApp(app){
 }
 function minimiseApp(app){
  const w=winEl(app);if(!w)return;
+ try{
+  const dockBtn=document.querySelector('[data-dock="'+app+'"]');
+  if(dockBtn){
+   const wr=w.getBoundingClientRect(),dr=dockBtn.getBoundingClientRect();
+   w.style.setProperty("--min-x",Math.round((dr.left+dr.width/2)-(wr.left+wr.width/2))+"px");
+   w.style.setProperty("--min-y",Math.round((dr.top+dr.height/2)-(wr.top+wr.height/2))+"px");
+  }
+ }catch(e){}
  w.classList.add("minimised");
- setTimeout(()=>{if(w.classList.contains("minimised"))w.hidden=true},300);
+ setTimeout(()=>{if(w.classList.contains("minimised"))w.hidden=true},390);
 }
 function maximiseApp(app){
  const w=winEl(app);if(!w)return;
@@ -740,7 +752,7 @@ document.querySelectorAll(".window").forEach(w=>{
   w.style.left=r.left+"px";w.style.top=r.top+"px";w.style.right="auto";w.style.margin="0";
   function move(ev){
    const nx=Math.min(Math.max(ev.clientX-dx,-r.width+120),window.innerWidth-90);
-   const ny=Math.min(Math.max(ev.clientY-dy,52),window.innerHeight-70);
+   const ny=Math.min(Math.max(ev.clientY-dy,56),Math.max(56,window.innerHeight-108-r.height));
    w.style.left=nx+"px";w.style.top=ny+"px";
   }
   function up(){window.removeEventListener("pointermove",move);window.removeEventListener("pointerup",up)}
@@ -756,10 +768,6 @@ document.addEventListener("keydown",e=>{
  }
 });
 const searchWidget=$("#searchWidget");
-if(searchWidget)searchWidget.addEventListener("click",()=>{
- openApp("cafes");
- const inp=$("#areaInput");if(inp)setTimeout(()=>inp.focus({preventScroll:true}),120);
-});
 /* live status-bar clock (real time) */
 function tickClock(){
  const now=new Date();
@@ -767,7 +775,7 @@ function tickClock(){
  const date=now.toLocaleDateString([],{weekday:"short",day:"numeric",month:"short"});
  const c=$("#osClock");if(c)c.textContent=time;
  const dEl=$("#osDate");if(dEl)dEl.textContent=date;
- const big=$("#widgetClock");if(big)big.textContent=time;
+ const big=$("#widgetClock");if(big)big.textContent=now.toLocaleTimeString([],{hour:"numeric",minute:"2-digit",second:"2-digit"});
  const bigD=$("#widgetDate");if(bigD)bigD.textContent=now.toLocaleDateString([],{weekday:"long",day:"numeric",month:"long"});
 }
 tickClock();setInterval(tickClock,1000);
@@ -781,3 +789,70 @@ applyLang();
 load();
 
 
+
+/* ---------- v4.1 OS: boot splash, Spotlight, Control Centre ---------- */
+(function(){
+ const reduced=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const boot=$("#bootSplash");
+ if(boot){
+  const hideBoot=()=>{boot.classList.add("done");setTimeout(()=>{boot.hidden=true},400)};
+  boot.addEventListener("click",hideBoot);
+  if(reduced)hideBoot();else setTimeout(hideBoot,950);
+ }
+ const spot=$("#spotlight"),spotInput=$("#spotInput"),spotList=$("#spotList");
+ const APPS=[["cafes","🍵","appCafes"],["map","🗺️","navMap"],["favs","♥","navFavs"],["surprise","🎲","navSurprise"],["areas","📍","appAreas"],["recent","🕐","recentT"],["settings","⚙️","appSettings"]];
+ function spotRow(icon,label,sub,onClick){
+  const b=document.createElement("button");b.type="button";b.className="spotrow";
+  const i=document.createElement("span");i.textContent=icon;b.appendChild(i);
+  const s=document.createElement("span");s.textContent=label;b.appendChild(s);
+  if(sub){const m=document.createElement("span");m.className="sub";m.textContent=sub;b.appendChild(m)}
+  b.addEventListener("click",onClick);return b;
+ }
+ function renderSpot(){
+  if(!spotList)return;spotList.textContent="";
+  const q=(spotInput?spotInput.value:"").trim().toLowerCase();
+  let shown=0;
+  for(const pair of APPS){
+   const app=pair[0],label=t(pair[2]);
+   if(q&&!(label.toLowerCase().includes(q)||app.includes(q)))continue;
+   spotList.appendChild(spotRow(pair[1],label,"App",()=>{closeSpot();openApp(app)}));shown++;
+  }
+  const pool=(cafes||[]).filter(c=>!q||(c.name||"").toLowerCase().includes(q)).slice(0,q?8:5);
+  for(const c of pool){
+   spotList.appendChild(spotRow("☕",c.name||t("unnamed"),fmtDist(c.dist)+" "+t("away"),()=>{closeSpot();openDetail(c)}));shown++;
+  }
+  if(!shown){
+   const d=document.createElement("div");d.className="spotempty";d.textContent=t("noMatch");spotList.appendChild(d);
+  }
+ }
+ function openSpot(){
+  if(!spot)return;spot.hidden=false;
+  if(spotInput){spotInput.value="";spotInput.placeholder=t("searchWidget")}
+  renderSpot();
+  if(spotInput)setTimeout(()=>spotInput.focus({preventScroll:true}),60);
+ }
+ function closeSpot(){if(spot)spot.hidden=true}
+ if(searchWidget)searchWidget.addEventListener("click",openSpot);
+ if(spotInput)spotInput.addEventListener("input",renderSpot);
+ if(spot)spot.addEventListener("click",e=>{if(e.target===spot)closeSpot()});
+ const cc=$("#controlCentre"),ccBtn=$("#ccBtn");
+ function closeCC(){if(cc)cc.hidden=true;if(ccBtn)ccBtn.setAttribute("aria-expanded","false")}
+ if(ccBtn)ccBtn.addEventListener("click",e=>{
+  e.stopPropagation();
+  if(!cc)return;cc.hidden=!cc.hidden;
+  ccBtn.setAttribute("aria-expanded",String(!cc.hidden));
+ });
+ if(cc)cc.addEventListener("click",e=>e.stopPropagation());
+ document.addEventListener("click",()=>{if(cc&&!cc.hidden)closeCC()});
+ const ccDark=$("#ccDark");if(ccDark)ccDark.addEventListener("click",()=>{toggleTheme()});
+ const ccSurprise=$("#ccSurprise");if(ccSurprise)ccSurprise.addEventListener("click",()=>{closeCC();openApp("surprise")});
+ const ccMap=$("#ccMap");if(ccMap)ccMap.addEventListener("click",()=>{closeCC();openApp("map")});
+ const ccFavs=$("#ccFavs");if(ccFavs)ccFavs.addEventListener("click",()=>{closeCC();openApp("favs")});
+ document.addEventListener("keydown",e=>{
+  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"){e.preventDefault();openSpot();return}
+  if(e.key==="Escape"){
+   if(spot&&!spot.hidden){e.stopPropagation();closeSpot();return}
+   if(cc&&!cc.hidden){e.stopPropagation();closeCC()}
+  }
+ },true);
+})();
