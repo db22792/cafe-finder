@@ -8,7 +8,7 @@ const MIRRORS = [
   "https://overpass-api.de/api/interpreter",
   "https://overpass.kumi.systems/api/interpreter",
 ];
-const ALLOWED_RADIUS = new Set([1000, 2000, 5000]);
+const ALLOWED_RADIUS = new Set([1000, 2000, 5000, 10000]);
 
 // Best-effort per-instance rate limit (serverless instances are stateless,
 // so this is a courtesy guard, not a hard guarantee).
@@ -58,7 +58,7 @@ module.exports = async (req, res) => {
     !ALLOWED_RADIUS.has(radius)
   ) {
     res.setHeader("Cache-Control", "no-store");
-    return res.status(400).json({ error: "Invalid lat, lon or radius (radius must be 1000, 2000 or 5000)" });
+    return res.status(400).json({ error: "Invalid lat, lon or radius (radius must be 1000, 2000, 5000 or 10000)" });
   }
   // Fixed query shape; only validated numbers are interpolated.
   const q =
