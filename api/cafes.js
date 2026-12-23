@@ -1,6 +1,6 @@
-// Cafe Finder serverless proxy — queries OpenStreetMap Overpass server-side
-// so browser CORS/network blocking of overpass-api.de cannot break the app.
-// Inputs are strictly validated; no user-supplied query text reaches Overpass.
+// Cafe Finder cafe proxy — queries OpenStreetMap Overpass server-side so the
+// browser only ever talks same-origin. Strict validation, rate limiting,
+// security headers, generic errors, no secrets, no wildcard CORS.
 "use strict";
 
 const MIRRORS = [
@@ -9,6 +9,7 @@ const MIRRORS = [
   "https://overpass.kumi.systems/api/interpreter",
 ];
 const ALLOWED_RADIUS = new Set([1000, 2000, 5000, 10000]);
+const NUM_RE = /^-?\d{1,3}(\.\d{1,10})?$/;
 
 // Best-effort per-instance rate limit (serverless instances are stateless,
 // so this is a courtesy guard, not a hard guarantee).
@@ -22,43 +23,74 @@ function rateLimited(ip) {
   return arr.length > 30;
 }
 
+function securityHeaders(res) {
+  res.setHeader("Content-Type", "application/json; charset=utf-8");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("Referrer-Policy", "no-referrer");
+  res.setHeader("X-Frame-Options", "DENY");
+  res.setHeader("Cross-Origin-Resource-Policy", "same-origin");
+  // Deliberately NO Access-Control-Allow-Origin: same-origin only.
+}
+
+function sameOrigin(req) {
+  const origin = req.headers.origin;
+  if (!origin) return true; // non-browser / same-origin GET without Origin
+  try {
+    return new URL(origin).host === req.headers.host;
+  } catch (e) {
+    return false;
+  }
+}
+
 async function queryMirror(url, q, signal) {
   const res = await fetch(url, {
     method: "POST",
     headers: {
       "Content-Type": "application/x-www-form-urlencoded",
-      "User-Agent": "CafeFinder/1.0 (Daksh Bisht portfolio project)",
+      "User-Agent": "CafeFinder/3.0 (Daksh Bisht portfolio project)",
     },
     body: "data=" + encodeURIComponent(q),
     signal,
   });
-  if (!res.ok) throw new Error("HTTP " + res.status);
+  if (!res.ok) throw new Error("upstream");
   const data = await res.json();
-  if (!data || !Array.isArray(data.elements)) throw new Error("bad data");
-  return data.elements;
+  if (!data || !Array.isArray(data.elements)) throw new Error("upstream");
+  return data.elements.slice(0, 120);
 }
 
 module.exports = async (req, res) => {
-  res.setHeader("Content-Type", "application/json; charset=utf-8");
+  securityHeaders(res);
   if (req.method !== "GET") {
     res.setHeader("Allow", "GET");
+    res.setHeader("Cache-Control", "no-store");
     return res.status(405).json({ error: "Method not allowed" });
   }
-  const ip = String(req.headers["x-forwarded-for"] || "unknown").split(",")[0].trim();
+  if (!sameOrigin(req)) {
+    res.setHeader("Cache-Control", "no-store");
+    return res.status(403).json({ error: "Forbidden" });
+  }
+  const ip = String(req.headers["x-forwarded-for"] || "unknown").split(",")[0].trim().slice(0, 64);
   if (rateLimited(ip)) {
     res.setHeader("Cache-Control", "no-store");
+    res.setHeader("Retry-After", "60");
     return res.status(429).json({ error: "Too many requests, try again in a minute" });
   }
-  const lat = Number(req.query.lat);
-  const lon = Number(req.query.lon);
-  const radius = Number(req.query.radius);
+  const latRaw = req.query.lat, lonRaw = req.query.lon, radiusRaw = req.query.radius;
+  if (
+    typeof latRaw !== "string" || typeof lonRaw !== "string" || typeof radiusRaw !== "string" ||
+    !NUM_RE.test(latRaw) || !NUM_RE.test(lonRaw) || !/^\d{4,5}$/.test(radiusRaw)
+  ) {
+    res.setHeader("Cache-Control", "no-store");
+    return res.status(400).json({ error: "Invalid lat, lon or radius" });
+  }
+  const lat = Number(latRaw), lon = Number(lonRaw), radius = Number(radiusRaw);
   if (
     !Number.isFinite(lat) || lat < -90 || lat > 90 ||
     !Number.isFinite(lon) || lon < -180 || lon > 180 ||
     !ALLOWED_RADIUS.has(radius)
   ) {
     res.setHeader("Cache-Control", "no-store");
-    return res.status(400).json({ error: "Invalid lat, lon or radius (radius must be 1000, 2000, 5000 or 10000)" });
+    return res.status(400).json({ error: "Invalid lat, lon or radius" });
   }
   // Fixed query shape; only validated numbers are interpolated.
   const q =
