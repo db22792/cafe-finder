@@ -1,5 +1,5 @@
 "use strict";
-/* BrewOS v6 — tablet OS interface by Daksh Bisht.
+/* BrewOS v6.1 — tablet OS interface by Daksh Bisht.
    Embedded real OSM list renders instantly in the Cafes window; live
    refresh + geocoding go through same-origin validated proxies only.
    All OSM text is untrusted: rendered only via textContent. Photos are

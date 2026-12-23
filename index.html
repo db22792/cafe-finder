@@ -725,6 +725,22 @@ body.booted .dock{animation:dockRise .6s cubic-bezier(.16,1,.3,1) .18s both}
  body.booted .home .appicon,body.booted .dock{animation:none!important}
  .card{transition:none}
 }
+
+/* ---------- v6.1 tiny polish: count wrap, walk text, tidy filter rows ---------- */
+.tooltitle{flex:0 1 330px;min-width:210px}
+.tooltitle .status{display:block;-webkit-line-clamp:unset;overflow:visible;white-space:normal;overflow-wrap:anywhere;font-size:.76rem;line-height:1.3}
+.toolbar form{flex:1 1 240px}
+.distrow{flex-wrap:wrap;row-gap:2px;column-gap:6px;padding-right:42px;min-width:0}
+.dist{padding:0 8px}
+.walk{white-space:normal;overflow-wrap:anywhere;font-size:.82rem;line-height:1.3;min-width:0}
+.cardbody{min-width:0}
+.filterpanel{max-height:min(320px,54dvh);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin}
+.filterpanel>*+*{margin-top:12px}
+.filterpanel .wraprow{padding:0;row-gap:8px;column-gap:8px}
+.filterpanel .sortrow{padding-bottom:0}
+.filterpanel .quickrow .qlabel,.filterpanel .radiusrow .qlabel{flex:1 1 100%}
+.filterpanel .radius-seg{flex-wrap:wrap}
+@media (max-width:980px){.tooltitle{flex:1 1 100%;min-width:0}}
 </style>
 </head>
 <body>
@@ -748,7 +764,7 @@ body.booted .dock{animation:dockRise .6s cubic-bezier(.16,1,.3,1) .18s both}
  <div class="logo" aria-hidden="true"><img class="brewlogo" src="icon.svg" alt="" width="512" height="512"></div>
  <h2>Brew<span class="finder">OS</span></h2><p class="boottag">Find your next favourite cafe</p>
  <div class="bootbar" aria-hidden="true"><i></i></div>
- <small>v6 · tap to skip</small>
+ <small>v6.1 · tap to skip</small>
 </div>
 
 <div class="spotlight" id="spotlight" hidden>
@@ -783,7 +799,7 @@ body.booted .dock{animation:dockRise .6s cubic-bezier(.16,1,.3,1) .18s both}
   <button type="button" class="appicon" data-open="recent"><span class="ic ic-recent">🕐</span><span data-i18n="recentT">Recently viewed</span></button>
   <button type="button" class="appicon" data-open="settings"><span class="ic ic-settings">⚙️</span><span data-i18n="appSettings">Settings</span></button>
  </nav>
- <p class="homefoot"><span data-i18n="madeBy">Made with love in Kharghar by</span> Daksh Bisht · <b>v6 · 23 Dec 2026</b></p>
+ <p class="homefoot"><span data-i18n="madeBy">Made with love in Kharghar by</span> Daksh Bisht · <b>v6.1 · 23 Dec 2026</b></p>
 </main>
 
 <!-- Cafes app (home first: opens on tap) -->
@@ -822,7 +838,7 @@ body.booted .dock{animation:dockRise .6s cubic-bezier(.16,1,.3,1) .18s both}
     <input id="filterInput" type="search" maxlength="60" autocomplete="off" list="cafeSuggestions" placeholder="Type a cafe name…" data-i18n-ph="filterPh">
     <datalist id="cafeSuggestions"></datalist>
    </div>
-   <div class="scrollrow wraprow" role="group" aria-label="Quick areas">
+   <div class="scrollrow wraprow quickrow" role="group" aria-label="Quick areas">
      <span class="qlabel" data-i18n="quickAreas">Quick areas:</span>
      <button type="button" class="chip" data-area="Kharghar">Kharghar</button>
      <button type="button" class="chip" data-area="Belapur">Belapur</button>
@@ -830,6 +846,8 @@ body.booted .dock{animation:dockRise .6s cubic-bezier(.16,1,.3,1) .18s both}
      <button type="button" class="chip" data-area="Seawoods">Seawoods</button>
      <button type="button" class="chip" data-area="Kamothe">Kamothe</button>
      <button type="button" class="chip" data-area="Panvel">Panvel</button>
+    </div>
+    <div class="scrollrow wraprow radiusrow" role="group" aria-labelledby="radiusLbl">
      <span class="qlabel" id="radiusLbl" data-i18n="radius">Search radius</span>
      <div class="seg radius-seg" role="group" aria-labelledby="radiusLbl">
       <button type="button" data-radius="1000" aria-pressed="false">1 km</button>
@@ -971,7 +989,7 @@ body.booted .dock{animation:dockRise .6s cubic-bezier(.16,1,.3,1) .18s both}
   <span class="wintitle">⚙️ <span data-i18n="appSettings">Settings</span></span>
  </div>
  <div class="winbody">
-  <div class="setrow aboutrow"><img class="brewlogo" src="icon.svg" alt="" width="512" height="512"><div><h3>BrewOS</h3><p class="meta">Find your next favourite cafe · v6 · 23 Dec 2026</p></div></div>
+  <div class="setrow aboutrow"><img class="brewlogo" src="icon.svg" alt="" width="512" height="512"><div><h3>BrewOS</h3><p class="meta">Find your next favourite cafe · v6.1 · 23 Dec 2026</p></div></div>
   <div class="setrow">
    <h3>🌐 Language / भाषा</h3>
    <div class="lang">
@@ -996,7 +1014,7 @@ body.booted .dock{animation:dockRise .6s cubic-bezier(.16,1,.3,1) .18s both}
    <img data-photo="interior" alt="" width="720" height="900" loading="lazy">
   </div>
   <footer>
-   <p><span data-i18n="madeBy">Made with love in Kharghar by</span> <a href="https://daksh-bisht-portfolio.vercel.app/" target="_blank" rel="noopener">Daksh Bisht</a> · <span data-i18n="dataBy">Cafe data © OpenStreetMap contributors</span> · <b>v6 · 23 Dec 2026</b></p>
+   <p><span data-i18n="madeBy">Made with love in Kharghar by</span> <a href="https://daksh-bisht-portfolio.vercel.app/" target="_blank" rel="noopener">Daksh Bisht</a> · <span data-i18n="dataBy">Cafe data © OpenStreetMap contributors</span> · <b>v6.1 · 23 Dec 2026</b></p>
   </footer>
  </div>
 </section>
