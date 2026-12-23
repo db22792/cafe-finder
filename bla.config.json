@@ -5,15 +5,14 @@
     "package": "bla-agents",
     "versionTested": "3.10.20",
     "intensityTested": "stealth",
-    "target": "app.js",
-    "output": "app.hardened.js",
+    "target": "core logic only (app.js minus i18n data line; cafes-data/photo data-URIs excluded)",
+    "output": "app.hardened.js (evaluation only)",
     "shipHardened": false,
-    "evidence": "23 Dec 2026: BLA stealth output 347,033 bytes vs 74,102 source (4.7x), gzip 67,832 vs 20,909 (3.2x). Functional jsdom boot passed (22 cards) but bloat + embedded decoy trigger-payload text is not sane for a public portfolio site with no secrets; readable source is the showcase. Shipped alternative: terser-minified app.min.js (66,379 bytes, gzip 18,736) + strict CSP/security headers + same-origin validated APIs. Re-run scripts/harden.sh to regenerate; flip shipHardened only if size/perf/tests pass."
+    "evidence": "23 Dec 2026 v6.2: BLA stealth core-only (42,541 byte core) output 307,230 bytes, gzip 58,664 vs core gzip 12,787 = 4.6x, over the 2.5x gzip budget, plus decoy text. NOT shipped. Shipped instead: javascript-obfuscator core (mangled-shuffled identifiers, base64 string-array threshold 0.8, console stripped, no source maps) app.min.js 49,564 bytes gzip 18,335 + terser i18n.min.js 30,945 gzip 8,241; total shipped JS gzip 26,576 vs v6.1 minified 18,797 (1.42x). Readable app.js stays in repo only. Re-run BLA=1 scripts/harden.sh to evaluate again. This raises clone/reverse-engineering cost; it is NOT clone-proof or hacker-proof \u2014 browser code can always be inspected by a determined person."
   },
-  "minify": {
-    "tool": "terser",
-    "input": "app.js",
-    "output": "app.min.js",
-    "options": "-c -m"
+  "shippedBundle": {
+    "core": "app.min.js (obfuscated)",
+    "i18n": "i18n.min.js (terser minified)",
+    "build": "scripts/harden.sh + scripts/split-core.js"
   }
 }

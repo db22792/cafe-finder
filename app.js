@@ -1,5 +1,5 @@
 "use strict";
-/* BrewOS v6.1 — tablet OS interface by Daksh Bisht.
+/* BrewOS v6.2 — tablet OS interface by Daksh Bisht.
    Embedded real OSM list renders instantly in the Cafes window; live
    refresh + geocoding go through same-origin validated proxies only.
    All OSM text is untrusted: rendered only via textContent. Photos are
@@ -232,8 +232,8 @@ async function load(){
   const seen=new Set();const live=[];
   for(const el of els){const c=toCafe(el);if(c&&c.dist<=radius+50&&!seen.has(c.id)){seen.add(c.id);live.push(c)}}
   live.sort((a,b)=>a.dist-b.dist);
-  if(live.length){cafes=live;saveCache(els);render();setStatusState("live")}
-  else if(emb.length){setStatusState("saved")}
+  if(live.length&&!(emb.length>=10&&live.length<emb.length*0.5)){cafes=live;saveCache(els);render();setStatusState("live")}
+  else if(emb.length){setStatusState("saved")} /* partial upstream list never replaces the fuller saved real list */
   else{cafes=[];render()}
  }catch(e){
   if(seq!==loadSeq)return;

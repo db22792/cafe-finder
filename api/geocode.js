@@ -46,6 +46,10 @@ module.exports = async (req, res) => {
     res.setHeader("Cache-Control", "no-store");
     return res.status(403).json({ error: "Forbidden" });
   }
+  if (String(req.url || "").length > 512 || Number(req.headers["content-length"] || 0) > 0) {
+    res.setHeader("Cache-Control", "no-store");
+    return res.status(413).json({ error: "Request too large" });
+  }
   const ip = String(req.headers["x-forwarded-for"] || "unknown").split(",")[0].trim().slice(0, 64);
   if (rateLimited(ip)) {
     res.setHeader("Cache-Control", "no-store");
@@ -71,7 +75,7 @@ module.exports = async (req, res) => {
     const upstream = await fetch(url, {
       headers: {
         "Accept": "application/json",
-        "User-Agent": "BrewOS/6.0 (Daksh Bisht portfolio project)",
+        "User-Agent": "BrewOS/6.2 (Daksh Bisht portfolio project)",
       },
       signal: ctrl.signal,
     });

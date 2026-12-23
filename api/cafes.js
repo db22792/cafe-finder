@@ -47,7 +47,7 @@ async function queryMirror(url, q, signal) {
     method: "POST",
     headers: {
       "Content-Type": "application/x-www-form-urlencoded",
-      "User-Agent": "BrewOS/6.0 (Daksh Bisht portfolio project)",
+      "User-Agent": "BrewOS/6.2 (Daksh Bisht portfolio project)",
     },
     body: "data=" + encodeURIComponent(q),
     signal,
@@ -68,6 +68,10 @@ module.exports = async (req, res) => {
   if (!sameOrigin(req)) {
     res.setHeader("Cache-Control", "no-store");
     return res.status(403).json({ error: "Forbidden" });
+  }
+  if (String(req.url || "").length > 512 || Number(req.headers["content-length"] || 0) > 0) {
+    res.setHeader("Cache-Control", "no-store");
+    return res.status(413).json({ error: "Request too large" });
   }
   const ip = String(req.headers["x-forwarded-for"] || "unknown").split(",")[0].trim().slice(0, 64);
   if (rateLimited(ip)) {

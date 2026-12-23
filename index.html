@@ -2,12 +2,12 @@
 <html lang="en" data-theme="light" data-default-theme="light">
 <head>
 <meta charset="utf-8">
-<script>try{var v5t=localStorage.getItem("cafeFinderThemeV5");if(v5t==="night"){document.documentElement.dataset.theme="dark"}else{document.documentElement.dataset.theme="light";if(v5t!=="sunset")localStorage.setItem("cafeFinderThemeV5","sunset")}}catch(e){document.documentElement.dataset.theme="light"}</script>
+<script src="theme-init.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>BrewOS — Find Your Next Favourite Cafe | Daksh Bisht</title>
 <meta name="description" content="BrewOS: a fun tablet-style web app with real cafes near Kharghar and any area, instant saved list plus live OpenStreetMap refresh, favourites, filters, maps and directions. Built by Daksh Bisht.">
 <meta name="theme-color" content="#e85d75">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-src https://www.openstreetmap.org https://maps.google.com https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-src https://www.openstreetmap.org https://maps.google.com https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -726,7 +726,7 @@ body.booted .dock{animation:dockRise .6s cubic-bezier(.16,1,.3,1) .18s both}
  .card{transition:none}
 }
 
-/* ---------- v6.1 tiny polish: count wrap, walk text, tidy filter rows ---------- */
+/* ---------- v6.2 tiny polish: count wrap, walk text, tidy filter rows ---------- */
 .tooltitle{flex:0 1 330px;min-width:210px}
 .tooltitle .status{display:block;-webkit-line-clamp:unset;overflow:visible;white-space:normal;overflow-wrap:anywhere;font-size:.76rem;line-height:1.3}
 .toolbar form{flex:1 1 240px}
@@ -741,6 +741,25 @@ body.booted .dock{animation:dockRise .6s cubic-bezier(.16,1,.3,1) .18s both}
 .filterpanel .quickrow .qlabel,.filterpanel .radiusrow .qlabel{flex:1 1 100%}
 .filterpanel .radius-seg{flex-wrap:wrap}
 @media (max-width:980px){.tooltitle{flex:1 1 100%;min-width:0}}
+
+/* ---------- v6.2 alignment perfection: one spacing scale, decongest ---------- */
+:root{--sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:20px;--sp-6:24px;--sp-8:32px}
+.statusbar{padding:6px var(--sp-5);gap:var(--sp-3)}
+.home .appgrid{gap:var(--sp-6)}
+.dock{gap:var(--sp-2);padding:10px var(--sp-3)}
+.titlebar{padding:10px var(--sp-4);gap:var(--sp-3)}
+.winbody{padding:var(--sp-5)}
+.cafesbody{padding:var(--sp-4) var(--sp-5) var(--sp-5)}
+.toolbar{margin:0 calc(-1*var(--sp-5));padding:10px var(--sp-5);gap:10px}
+.grid{gap:var(--sp-4);margin-top:var(--sp-4)}
+.cardbody{padding:10px var(--sp-3) var(--sp-3);gap:var(--sp-1)}
+.filterpanel{padding:var(--sp-4)}
+.filterpanel>*+*{margin-top:var(--sp-3)}
+.filterpanel .wraprow{row-gap:var(--sp-2);column-gap:var(--sp-2)}
+.setrow{margin:var(--sp-5) 0}
+.setrow h3{margin-bottom:10px}
+@media (max-width:980px){.home .appgrid{gap:22px var(--sp-4)}}
+@media (max-width:680px){.winbody{padding:var(--sp-4)}.cafesbody{padding:var(--sp-3) var(--sp-4) var(--sp-4)}.toolbar{margin:0 calc(-1*var(--sp-4));padding:10px var(--sp-4)}.home .appgrid{gap:var(--sp-5) 10px}.statusbar{padding:6px var(--sp-4)}}
 </style>
 </head>
 <body>
@@ -764,7 +783,7 @@ body.booted .dock{animation:dockRise .6s cubic-bezier(.16,1,.3,1) .18s both}
  <div class="logo" aria-hidden="true"><img class="brewlogo" src="icon.svg" alt="" width="512" height="512"></div>
  <h2>Brew<span class="finder">OS</span></h2><p class="boottag">Find your next favourite cafe</p>
  <div class="bootbar" aria-hidden="true"><i></i></div>
- <small>v6.1 · tap to skip</small>
+ <small>v6.2 · tap to skip</small>
 </div>
 
 <div class="spotlight" id="spotlight" hidden>
@@ -799,7 +818,7 @@ body.booted .dock{animation:dockRise .6s cubic-bezier(.16,1,.3,1) .18s both}
   <button type="button" class="appicon" data-open="recent"><span class="ic ic-recent">🕐</span><span data-i18n="recentT">Recently viewed</span></button>
   <button type="button" class="appicon" data-open="settings"><span class="ic ic-settings">⚙️</span><span data-i18n="appSettings">Settings</span></button>
  </nav>
- <p class="homefoot"><span data-i18n="madeBy">Made with love in Kharghar by</span> Daksh Bisht · <b>v6.1 · 23 Dec 2026</b></p>
+ <p class="homefoot"><span data-i18n="madeBy">Made with love in Kharghar by</span> Daksh Bisht · <b>v6.2 · 23 Dec 2026</b> · © 2026 Daksh Bisht</p>
 </main>
 
 <!-- Cafes app (home first: opens on tap) -->
@@ -989,7 +1008,7 @@ body.booted .dock{animation:dockRise .6s cubic-bezier(.16,1,.3,1) .18s both}
   <span class="wintitle">⚙️ <span data-i18n="appSettings">Settings</span></span>
  </div>
  <div class="winbody">
-  <div class="setrow aboutrow"><img class="brewlogo" src="icon.svg" alt="" width="512" height="512"><div><h3>BrewOS</h3><p class="meta">Find your next favourite cafe · v6.1 · 23 Dec 2026</p></div></div>
+  <div class="setrow aboutrow"><img class="brewlogo" src="icon.svg" alt="" width="512" height="512"><div><h3>BrewOS</h3><p class="meta">Find your next favourite cafe · v6.2 · 23 Dec 2026</p></div></div>
   <div class="setrow">
    <h3>🌐 Language / भाषा</h3>
    <div class="lang">
@@ -1014,7 +1033,7 @@ body.booted .dock{animation:dockRise .6s cubic-bezier(.16,1,.3,1) .18s both}
    <img data-photo="interior" alt="" width="720" height="900" loading="lazy">
   </div>
   <footer>
-   <p><span data-i18n="madeBy">Made with love in Kharghar by</span> <a href="https://daksh-bisht-portfolio.vercel.app/" target="_blank" rel="noopener">Daksh Bisht</a> · <span data-i18n="dataBy">Cafe data © OpenStreetMap contributors</span> · <b>v6.1 · 23 Dec 2026</b></p>
+   <p><span data-i18n="madeBy">Made with love in Kharghar by</span> <a href="https://daksh-bisht-portfolio.vercel.app/" target="_blank" rel="noopener">Daksh Bisht</a> · <span data-i18n="dataBy">Cafe data © OpenStreetMap contributors</span> · <b>v6.2 · 23 Dec 2026</b></p>
   </footer>
  </div>
 </section>
@@ -1047,12 +1066,13 @@ body.booted .dock{animation:dockRise .6s cubic-bezier(.16,1,.3,1) .18s both}
 </dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="cafes-data.js"></script>
-<script src="assets/photo-matcha.js"></script>
-<script src="assets/photo-croissant.js"></script>
-<script src="assets/photo-interior.js"></script>
-<script src="assets/photo-sunset.js"></script>
-<script src="assets/photo-sunset-2.js"></script>
-<script src="app.min.js"></script>
+<script defer src="cafes-data.js"></script>
+<script defer src="assets/photo-matcha.js"></script>
+<script defer src="assets/photo-croissant.js"></script>
+<script defer src="assets/photo-interior.js"></script>
+<script defer src="assets/photo-sunset.js"></script>
+<script defer src="assets/photo-sunset-2.js"></script>
+<script defer src="i18n.min.js"></script>
+<script defer src="app.min.js"></script>
 </body>
 </html>
