@@ -16,7 +16,7 @@ if(!["near","az","open"].includes(sortMode))sortMode="near";
 let viewMode=localStorage.getItem("cafeFinderView")||"grid";
 if(!["grid","list"].includes(viewMode))viewMode="grid";
 let theme="light";
-try{const v5t=localStorage.getItem("cafeFinderThemeV5");if(v5t==="night")theme="dark";else{if(v5t!=="sunset")localStorage.setItem("cafeFinderThemeV5","sunset");theme="light"}}catch(e){theme="light"}
+try{const v5t=localStorage.getItem("brewOSThemeV71");if(v5t==="night")theme="dark";else{if(v5t!=="sunset")localStorage.setItem("brewOSThemeV71","sunset");theme="light"}}catch(e){theme="light"}
 let favs={},recent=[];
 try{favs=JSON.parse(localStorage.getItem("cafeFinderFavsV1")||"{}")||{}}catch(e){favs={}}
 try{recent=JSON.parse(localStorage.getItem("cafeFinderRecentV1")||"[]")||[]}catch(e){recent=[]}
@@ -56,7 +56,7 @@ document.querySelectorAll("[data-lang]").forEach(b=>b.addEventListener("click",(
 }));
 function toggleTheme(){
  theme=theme==="dark"?"light":"dark";
- try{localStorage.setItem("cafeFinderThemeV5",theme==="dark"?"night":"sunset")}catch(e){}
+ try{localStorage.setItem("brewOSThemeV71",theme==="dark"?"night":"sunset")}catch(e){}
  applyTheme();
 }
 
@@ -933,6 +933,7 @@ load();
  document.addEventListener("keydown",e=>{
   if((e.metaKey||e.ctrlKey)&&["1","2","3"].includes(e.key)){e.preventDefault();openApp(["cafes","map","favs"][Number(e.key)-1])}
   if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="m"&&focusedApp){e.preventDefault();minimiseApp(focusedApp)}
+  if(e.key==="Escape"&&document.querySelector(".menudrop:not([hidden])")){e.stopPropagation();closeMenus();return}
   if(e.key==="Escape"&&lp&&!lp.hidden){e.stopPropagation();lp.hidden=true}
  },true);
 })();
