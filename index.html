@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cafe Finder — Real Cafes Near You | Daksh Bisht</title>
+<meta name="description" content="Find real cafes near you with live OpenStreetMap data. Search any area, use your location, save favourites and get Google Maps directions. Built by Daksh Bisht, Kharghar.">
+<meta name="theme-color" content="#FBF6E9">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://lz4.overpass-api.de https://overpass-api.de https://z.overpass-api.de https://nominatim.openstreetmap.org; frame-src https://www.openstreetmap.org; object-src 'none'; base-uri 'self'; form-action 'self'">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Hind:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+ --bg:#FBF6E9;--surface:#FFFDF6;--surface2:#FFF3D6;--text:#23201B;--muted:#5C5546;
+ --accent:#2545A8;--accent2:#FACC15;--pink:#FFB3C6;--green:#1B7A43;--danger:#B3261E;
+ --border:#23201B;--shadow:4px 4px 0 #23201B;--shadow-sm:3px 3px 0 #23201B;--radius:18px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Hind,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16.5px;line-height:1.55;
+ background-image:radial-gradient(#e8dcc0 1.1px,transparent 1.1px);background-size:22px 22px}
+h1,h2,h3{font-family:"Baloo 2",Hind,system-ui,sans-serif;line-height:1.12;margin:0}
+button,input,select{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:8px}
+.wrap{max-width:1060px;margin:0 auto;padding:0 16px 56px}
+.skip{position:absolute;left:-999px;top:0;background:var(--accent2);color:var(--text);padding:10px 16px;font-weight:700;z-index:50}
+.skip:focus{left:10px;top:10px}
+header.top{display:flex;align-items:center;gap:10px;padding:16px 0 4px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-family:"Baloo 2",sans-serif;font-weight:800;font-size:1.25rem}
+.brand .cup{width:44px;height:44px;background:var(--accent2);border:2.5px solid var(--border);border-radius:14px;box-shadow:var(--shadow-sm);display:grid;place-items:center;font-size:1.35rem}
+.top .spacer{flex:1}
+.lang{display:flex;gap:6px;flex-wrap:wrap}
+.lang button{min-height:48px;padding:6px 12px;border:2px solid var(--border);border-radius:999px;background:var(--surface);font-weight:700;box-shadow:2px 2px 0 var(--border)}
+.lang button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.hero{padding:22px 0 8px;position:relative}
+.eyebrow{display:inline-block;background:var(--pink);border:2px solid var(--border);border-radius:999px;padding:3px 14px;font-weight:700;box-shadow:2px 2px 0 var(--border);transform:rotate(-1.2deg)}
+.hero h1{font-size:clamp(2.3rem,7.5vw,4rem);font-weight:800;margin:14px 0 8px;letter-spacing:.2px}
+.hero h1 .hl{background:linear-gradient(transparent 58%,var(--accent2) 58%);padding:0 4px}
+.hero p{max-width:640px;color:var(--muted);font-size:1.08rem;margin:0}
+.doodle-arrow{font-family:"Baloo 2",sans-serif;color:var(--accent);font-weight:700;transform:rotate(-2deg);display:inline-block;margin-top:10px}
+.panel{background:var(--surface);border:2.5px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-top:22px}
+.searchrow{display:flex;gap:10px;flex-wrap:wrap}
+.field{flex:1 1 240px}
+label.lbl{display:block;font-weight:700;margin-bottom:6px}
+input[type="search"],input[type="text"]{width:100%;min-height:52px;padding:10px 14px;border:2.5px solid var(--border);border-radius:14px;background:#fff;color:var(--text);font-size:16px}
+.btn{min-height:52px;padding:10px 20px;border:2.5px solid var(--border);border-radius:14px;background:var(--surface);color:var(--text);font-weight:800;box-shadow:var(--shadow-sm);display:inline-flex;align-items:center;gap:8px;justify-content:center;text-decoration:none;transition:transform .12s,box-shadow .12s}
+.btn:active{transform:translate(2px,2px) scale(.98);box-shadow:1px 1px 0 var(--border)}
+.btn.primary{background:var(--accent2)}
+.btn.blue{background:var(--accent);color:#fff}
+.btn[disabled]{opacity:.55;cursor:wait}
+.controls{display:flex;gap:14px;flex-wrap:wrap;margin-top:16px;align-items:end}
+.seg{display:flex;border:2.5px solid var(--border);border-radius:14px;overflow:hidden;box-shadow:var(--shadow-sm)}
+.seg button{min-height:48px;padding:8px 18px;border:0;background:var(--surface);font-weight:800;border-right:2px solid var(--border)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.status{margin-top:14px;font-weight:600;color:var(--muted);min-height:1.5em}
+.status strong{color:var(--text)}
+.mapbox{margin-top:18px;border:2.5px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);background:var(--surface2)}
+.mapbox iframe{display:block;width:100%;height:300px;border:0}
+.mapnote{padding:8px 14px;font-size:.9rem;color:var(--muted);border-top:2px dashed var(--border)}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:26px 0 6px}
+.toolbar h2{font-size:1.7rem;margin-right:auto}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
+.chip{min-height:48px;padding:7px 16px;border:2px solid var(--border);border-radius:999px;background:var(--surface);font-weight:700;box-shadow:2px 2px 0 var(--border)}
+.chip[aria-pressed="true"]{background:var(--accent2)}
+.filterbox{flex:1 1 220px;max-width:340px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px;margin-top:16px}
+.card{background:var(--surface);border:2.5px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;display:flex;flex-direction:column;gap:8px;position:relative}
+.card:nth-child(3n+2){transform:rotate(.35deg)}
+.card:nth-child(3n){transform:rotate(-.35deg)}
+.card h3{font-size:1.3rem;padding-right:52px;overflow-wrap:anywhere}
+.dist{display:inline-block;align-self:flex-start;background:var(--accent2);border:2px solid var(--border);border-radius:999px;padding:1px 12px;font-weight:800;box-shadow:2px 2px 0 var(--border)}
+.meta{color:var(--muted);overflow-wrap:anywhere}
+.meta b{color:var(--text)}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:.86rem;font-weight:700;border:1.8px solid var(--border);border-radius:999px;padding:1px 10px;background:var(--surface2)}
+.fav{position:absolute;top:12px;right:12px;width:48px;height:48px;border:2.5px solid var(--border);border-radius:14px;background:var(--surface);font-size:1.3rem;box-shadow:2px 2px 0 var(--border);line-height:1}
+.fav[aria-pressed="true"]{background:var(--pink)}
+.card .actions{display:flex;gap:10px;margin-top:auto;padding-top:8px;flex-wrap:wrap}
+.card .actions .btn{flex:1;min-height:48px;padding:8px 12px}
+.empty{background:var(--surface);border:2.5px dashed var(--border);border-radius:var(--radius);padding:30px 20px;text-align:center;margin-top:16px}
+.empty .big{font-size:2.4rem}
+.empty p{color:var(--muted);max-width:520px;margin:8px auto 16px}
+.skel{height:190px;border-radius:var(--radius);border:2.5px solid var(--border);background:linear-gradient(100deg,var(--surface) 40%,var(--surface2) 50%,var(--surface) 60%);background-size:200% 100%;animation:shimmer 1.2s infinite}
+@keyframes shimmer{to{background-position:-200% 0}}
+.note{margin-top:26px;background:var(--surface2);border:2.5px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-sm);padding:16px 18px}
+.note p{margin:4px 0;color:var(--muted)}
+.note b{color:var(--text)}
+footer{margin-top:34px;text-align:center;color:var(--muted)}
+footer a{color:var(--accent);font-weight:700}
+dialog{border:3px solid var(--border);border-radius:22px;box-shadow:6px 6px 0 var(--border);background:var(--surface);color:var(--text);max-width:min(560px,calc(100vw - 28px));width:100%;padding:0}
+dialog::backdrop{background:rgba(35,32,27,.55)}
+.sheet{padding:24px}
+.sheet h2{font-size:1.8rem;padding-right:54px;overflow-wrap:anywhere}
+.sheet .row{margin:12px 0;overflow-wrap:anywhere}
+.sheet .row b{display:block}
+.sheet .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.sheet .actions .btn{flex:1 1 150px}
+.close{position:absolute;top:14px;right:14px;width:48px;height:48px;border:2.5px solid var(--border);border-radius:14px;background:var(--pink);font-size:1.2rem;font-weight:800;box-shadow:2px 2px 0 var(--border)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,90px);background:var(--text);color:var(--bg);border:2.5px solid var(--border);border-radius:14px;padding:12px 20px;font-weight:700;box-shadow:var(--shadow-sm);transition:transform .25s cubic-bezier(.16,1,.3,1);z-index:60;max-width:calc(100vw - 32px);text-align:center}
+.toast.show{transform:translate(-50%,0)}
+@media (max-width:560px){
+ .grid{grid-template-columns:1fr}
+ .mapbox iframe{height:240px}
+ .searchrow .btn{flex:1}
+ .toolbar h2{width:100%}
+ .filterbox{max-width:none}
+}
+@media (prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+ .card{transform:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#results" data-i18n="skip">Skip to cafe results</a>
+<div class="wrap">
+<header class="top">
+ <div class="brand"><span class="cup" aria-hidden="true">☕</span><span>Cafe Finder</span></div>
+ <div class="spacer"></div>
+ <nav class="lang" aria-label="Language">
+  <button type="button" data-lang="en" aria-pressed="true">English</button>
+  <button type="button" data-lang="hi" aria-pressed="false">हिंदी</button>
+  <button type="button" data-lang="hing" aria-pressed="false">Hinglish</button>
+  <button type="button" data-lang="mr" aria-pressed="false">मराठी</button>
+ </nav>
+</header>
+
+<section class="hero">
+ <span class="eyebrow" data-i18n="eyebrow">★ Real cafes · Live map data</span>
+ <h1><span data-i18n="h1a">Find your next</span> <span class="hl" data-i18n="h1b">favourite cafe</span> ☕</h1>
+ <p data-i18n="heroP">Real cafes from OpenStreetMap around any area — sorted by distance, with directions in one tap. No fake ratings, no made-up places.</p>
+ <span class="doodle-arrow" data-i18n="doodle">start with Kharghar, or search your own area ↓</span>
+</section>
+
+<section class="panel" aria-label="Search">
+ <form id="searchForm" novalidate>
+  <div class="searchrow">
+   <div class="field">
+    <label class="lbl" for="areaInput" data-i18n="areaLbl">Search an area</label>
+    <input id="areaInput" type="search" maxlength="80" autocomplete="off" placeholder="e.g. Kharghar, Bandra, Koregaon Park" data-i18n-ph="areaPh">
+   </div>
+   <button class="btn primary" id="searchBtn" type="submit" style="align-self:end">🔎 <span data-i18n="search">Search</span></button>
+   <button class="btn blue" id="locateBtn" type="button" style="align-self:end">📍 <span data-i18n="nearMe">Use my location</span></button>
+  </div>
+ </form>
+ <div class="controls">
+  <div>
+   <span class="lbl" id="radiusLbl" data-i18n="radius">Search radius</span>
+   <div class="seg" role="group" aria-labelledby="radiusLbl">
+    <button type="button" data-radius="1000" aria-pressed="false">1 km</button>
+    <button type="button" data-radius="2000" aria-pressed="false">2 km</button>
+    <button type="button" data-radius="5000" aria-pressed="true">5 km</button>
+   </div>
+  </div>
+  <button class="btn" id="installBtn" type="button" hidden>📲 <span data-i18n="install">Install app</span></button>
+ </div>
+ <p class="status" id="status" role="status" aria-live="polite"></p>
+</section>
+
+<div class="mapbox">
+ <iframe id="mapFrame" title="OpenStreetMap" loading="lazy" referrerpolicy="no-referrer"></iframe>
+ <div class="mapnote"><span data-i18n="mapNote">Map © OpenStreetMap contributors. Pin shows your search centre — tap Directions on any cafe for the exact route.</span></div>
+</div>
+
+<section id="results">
+ <div class="toolbar">
+  <h2 id="resultsTitle" data-i18n="results">Cafes near you</h2>
+  <div class="filterbox">
+   <label class="lbl" for="filterInput" data-i18n="filterLbl">Filter these results</label>
+   <input id="filterInput" type="search" maxlength="60" autocomplete="off" placeholder="Type a cafe name…" data-i18n-ph="filterPh">
+  </div>
+ </div>
+ <div class="chips" role="group" aria-label="Quick filters">
+  <button type="button" class="chip" data-chip="all" aria-pressed="true" data-i18n="chipAll">All</button>
+  <button type="button" class="chip" data-chip="fav" aria-pressed="false" data-i18n="chipFav">♥ Favourites</button>
+  <button type="button" class="chip" data-chip="wifi" aria-pressed="false">Wi-Fi</button>
+  <button type="button" class="chip" data-chip="outdoor" aria-pressed="false" data-i18n="chipOutdoor">Outdoor seating</button>
+  <button type="button" class="chip" data-chip="takeaway" aria-pressed="false" data-i18n="chipTakeaway">Takeaway</button>
+ </div>
+ <div id="list" class="grid" aria-live="polite"></div>
+ <div id="emptyBox"></div>
+</section>
+
+<section class="note">
+ <p><b data-i18n="honestT">Honest data note ♡</b></p>
+ <p data-i18n="honestP">Cafes, hours and details come live from OpenStreetMap, so coverage varies by area and some details may be missing or outdated. Favourites and language are saved on this device only — nothing is uploaded, and no account is needed.</p>
+ <p data-i18n="installNote">Tip: use your browser's “Add to Home Screen” to keep Cafe Finder like an app.</p>
+</section>
+
+<footer>
+ <p><span data-i18n="madeBy">Made with love in Kharghar by</span> <a href="https://daksh-bisht-portfolio.vercel.app/" target="_blank" rel="noopener">Daksh Bisht</a> · <span data-i18n="dataBy">Cafe data © OpenStreetMap contributors</span></p>
+</footer>
+</div>
+
+<dialog id="detailDialog" aria-labelledby="dName">
+ <div class="sheet">
+  <button class="close" id="dClose" type="button" aria-label="Close">✕</button>
+  <h2 id="dName"></h2>
+  <p><span class="dist" id="dDist"></span></p>
+  <div id="dBody"></div>
+  <div class="actions">
+   <a class="btn primary" id="dDirections" target="_blank" rel="noopener">🧭 <span data-i18n="directions">Directions</span></a>
+   <button class="btn" id="dShare" type="button">↗ <span data-i18n="share">Share / Copy</span></button>
+   <button class="btn" id="dFav" type="button">♥ <span data-i18n="fav">Favourite</span></button>
+  </div>
+ </div>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* Cafe Finder by Daksh Bisht — live OpenStreetMap data (Overpass + Nominatim).
+   All OSM text is untrusted: rendered only via textContent. */
+const $=s=>document.querySelector(s);
+const I18N={
+en:{skip:"Skip to cafe results",eyebrow:"★ Real cafes · Live map data",h1a:"Find your next",h1b:"favourite cafe",heroP:"Real cafes from OpenStreetMap around any area — sorted by distance, with directions in one tap. No fake ratings, no made-up places.",doodle:"start with Kharghar, or search your own area ↓",areaLbl:"Search an area",areaPh:"e.g. Kharghar, Bandra, Koregaon Park",search:"Search",nearMe:"Use my location",radius:"Search radius",install:"Install app",mapNote:"Map © OpenStreetMap contributors. Pin shows your search centre — tap Directions on any cafe for the exact route.",results:"Cafes near you",filterLbl:"Filter these results",filterPh:"Type a cafe name…",chipAll:"All",chipFav:"♥ Favourites",chipOutdoor:"Outdoor seating",chipTakeaway:"Takeaway",honestT:"Honest data note ♡",honestP:"Cafes, hours and details come live from OpenStreetMap, so coverage varies by area and some details may be missing or outdated. Favourites and language are saved on this device only — nothing is uploaded, and no account is needed.",installNote:"Tip: use your browser's “Add to Home Screen” to keep Cafe Finder like an app.",madeBy:"Made with love in Kharghar by",dataBy:"Cafe data © OpenStreetMap contributors",directions:"Directions",share:"Share / Copy",fav:"Favourite",details:"Details",away:"away",unnamed:"Unnamed cafe",hours:"Opening hours (as listed on OpenStreetMap)",address:"Address",noAddress:"Address not listed on OpenStreetMap — the Directions pin is exact.",phone:"Phone",website:"Website",cuisine:"Cuisine",loading:"Finding real cafes near",found:"cafes found near",within:"within",none:"No cafes found here yet",noneP:"OpenStreetMap has no cafes listed in this radius. Try a bigger radius or a nearby area name — coverage varies by place.",bigger:"Try 5 km",error:"Could not load cafes right now",errorP:"The map data service did not answer. Check your connection and try again in a moment.",retry:"Try again",noMatch:"Nothing matches that filter",noMatchP:"Clear the filter text or pick “All” to see every cafe again.",favEmpty:"No favourites in this list yet",favEmptyP:"Tap the ♥ on any cafe to save it here. Favourites stay on this device only.",saved:"Saved to favourites ♥",removed:"Removed from favourites",copied:"Copied — paste it anywhere ✓",shareFail:"Could not share or copy here.",locating:"Getting your location…",myLoc:"My location",locFail:"Location not available. Search an area name instead.",areaFail:"That area was not found. Try adding the city, like “Kharghar, Navi Mumbai”.",typeArea:"Type an area name first.",slowDown:"One second — searching too fast.",wifi:"Wi-Fi",outdoor:"Outdoor seating",takeaway:"Takeaway",veg:"Vegetarian options",wheelchair:"Wheelchair accessible"},
+hi:{skip:"कैफ़े परिणामों पर जाएँ",eyebrow:"★ असली कैफ़े · लाइव मैप डेटा",h1a:"अपना अगला",h1b:"पसंदीदा कैफ़े खोजें",heroP:"किसी भी इलाके के आसपास OpenStreetMap से असली कैफ़े — दूरी के क्रम में, एक टैप में दिशा-निर्देश। कोई फेक रेटिंग नहीं, कोई बनावटी जगह नहीं।",doodle:"खारघर से शुरू करें, या अपना इलाका खोजें ↓",areaLbl:"इलाका खोजें",areaPh:"जैसे खारघर, बांद्रा, कोरेगाँव पार्क",search:"खोजें",nearMe:"मेरी लोकेशन इस्तेमाल करें",radius:"खोज का दायरा",install:"ऐप इंस्टॉल करें",mapNote:"मैप © OpenStreetMap योगदानकर्ता। पिन आपका खोज केंद्र दिखाता है — सही रास्ते के लिए किसी कैफ़े पर Directions दबाएँ।",results:"आपके पास के कैफ़े",filterLbl:"इन परिणामों को छाँटें",filterPh:"कैफ़े का नाम लिखें…",chipAll:"सभी",chipFav:"♥ पसंदीदा",chipOutdoor:"बाहर बैठने की जगह",chipTakeaway:"टेकअवे",honestT:"ईमानदार डेटा नोट ♡",honestP:"कैफ़े, समय और जानकारी OpenStreetMap से लाइव आती है, इसलिए हर इलाके में कवरेज अलग है और कुछ जानकारी गायब या पुरानी हो सकती है। पसंदीदा और भाषा सिर्फ़ इस डिवाइस पर सेव होती है — कुछ भी अपलोड नहीं होता, अकाउंट भी नहीं चाहिए।",installNote:"टिप: ब्राउज़र के “Add to Home Screen” से Cafe Finder को ऐप जैसा रखें।",madeBy:"खारघर में प्यार से बनाया —",dataBy:"कैफ़े डेटा © OpenStreetMap योगदानकर्ता",directions:"Directions",share:"शेयर / कॉपी",fav:"पसंदीदा",details:"विवरण",away:"दूर",unnamed:"बिना नाम का कैफ़े",hours:"खुलने का समय (OpenStreetMap के अनुसार)",address:"पता",noAddress:"OpenStreetMap पर पता नहीं है — Directions पिन बिल्कुल सही है।",phone:"फ़ोन",website:"वेबसाइट",cuisine:"खाना-पीना",loading:"असली कैफ़े खोज रहे हैं —",found:"कैफ़े मिले —",within:"दायरे में",none:"यहाँ अभी कोई कैफ़े नहीं मिला",noneP:"इस दायरे में OpenStreetMap पर कोई कैफ़े दर्ज नहीं है। बड़ा दायरा या पास के इलाके का नाम आज़माएँ — कवरेज जगह के हिसाब से बदलता है।",bigger:"5 km आज़माएँ",error:"अभी कैफ़े लोड नहीं हो सके",errorP:"मैप डेटा सेवा ने जवाब नहीं दिया। कनेक्शन जाँचकर थोड़ी देर में फिर कोशिश करें।",retry:"फिर कोशिश करें",noMatch:"इस फ़िल्टर से कुछ नहीं मिला",noMatchP:"फ़िल्टर हटाएँ या “सभी” चुनें ताकि हर कैफ़े फिर दिखे।",favEmpty:"इस सूची में अभी कोई पसंदीदा नहीं",favEmptyP:"किसी कैफ़े पर ♥ दबाकर यहाँ सेव करें। पसंदीदा सिर्फ़ इस डिवाइस पर रहते हैं।",saved:"पसंदीदा में सेव हो गया ♥",removed:"पसंदीदा से हटाया गया",copied:"कॉपी हो गया — कहीं भी पेस्ट करें ✓",shareFail:"यहाँ शेयर या कॉपी नहीं हो सका।",locating:"आपकी लोकेशन ले रहे हैं…",myLoc:"मेरी लोकेशन",locFail:"लोकेशन नहीं मिली। इलाके का नाम खोजकर देखें।",areaFail:"वह इलाका नहीं मिला। शहर जोड़कर देखें, जैसे “Kharghar, Navi Mumbai”।",typeArea:"पहले इलाके का नाम लिखें।",slowDown:"एक सेकंड — खोज बहुत तेज़ हो रही है।",wifi:"Wi-Fi",outdoor:"बाहर बैठने की जगह",takeaway:"टेकअवे",veg:"शाकाहारी विकल्प",wheelchair:"व्हीलचेयर सुविधा"},
+hing:{skip:"Cafe results par jao",eyebrow:"★ Real cafes · Live map data",h1a:"Apna next",h1b:"favourite cafe dhundo",heroP:"Kisi bhi area ke aas-paas OpenStreetMap se real cafes — distance ke order me, ek tap me directions. No fake ratings, no banawati jagah.",doodle:"Kharghar se start karo, ya apna area search karo ↓",areaLbl:"Area search karo",areaPh:"jaise Kharghar, Bandra, Koregaon Park",search:"Search",nearMe:"Meri location use karo",radius:"Search radius",install:"App install karo",mapNote:"Map © OpenStreetMap contributors. Pin tumhara search centre dikhata hai — exact route ke liye kisi cafe par Directions dabao.",results:"Tumhare paas ke cafes",filterLbl:"In results ko filter karo",filterPh:"Cafe ka naam type karo…",chipAll:"Sab",chipFav:"♥ Favourites",chipOutdoor:"Outdoor seating",chipTakeaway:"Takeaway",honestT:"Honest data note ♡",honestP:"Cafes, hours aur details OpenStreetMap se live aate hain, isliye har area me coverage alag hai aur kuch details missing ya purane ho sakte hain. Favourites aur language sirf is device par save hote hain — kuch upload nahi hota, account bhi nahi chahiye.",installNote:"Tip: browser ke “Add to Home Screen” se Cafe Finder ko app jaisa rakho.",madeBy:"Kharghar me pyaar se banaya —",dataBy:"Cafe data © OpenStreetMap contributors",directions:"Directions",share:"Share / Copy",fav:"Favourite",details:"Details",away:"door",unnamed:"Bina naam ka cafe",hours:"Opening hours (OpenStreetMap ke hisaab se)",address:"Address",noAddress:"OpenStreetMap par address nahi hai — Directions pin bilkul exact hai.",phone:"Phone",website:"Website",cuisine:"Cuisine",loading:"Real cafes dhund rahe hain —",found:"cafes mile —",within:"radius me",none:"Yahan abhi koi cafe nahi mila",noneP:"Is radius me OpenStreetMap par koi cafe listed nahi hai. Bada radius ya paas ke area ka naam try karo — coverage jagah ke hisaab se badalta hai.",bigger:"5 km try karo",error:"Abhi cafes load nahi ho sake",errorP:"Map data service ne jawab nahi diya. Connection check karke thodi der me phir try karo.",retry:"Phir try karo",noMatch:"Is filter se kuch nahi mila",noMatchP:"Filter clear karo ya “Sab” chuno taaki har cafe phir dikhe.",favEmpty:"Is list me abhi koi favourite nahi",favEmptyP:"Kisi cafe par ♥ dabakar yahan save karo. Favourites sirf is device par rehte hain.",saved:"Favourites me save ho gaya ♥",removed:"Favourites se hataya gaya",copied:"Copy ho gaya — kahin bhi paste karo ✓",shareFail:"Yahan share ya copy nahi ho saka.",locating:"Tumhari location le rahe hain…",myLoc:"Meri location",locFail:"Location nahi mili. Area ka naam search karke dekho.",areaFail:"Wo area nahi mila. City jodkar dekho, jaise “Kharghar, Navi Mumbai”.",typeArea:"Pehle area ka naam type karo.",slowDown:"Ek second — search bahut fast ho raha hai.",wifi:"Wi-Fi",outdoor:"Outdoor seating",takeaway:"Takeaway",veg:"Vegetarian options",wheelchair:"Wheelchair accessible"},
+mr:{skip:"कॅफे निकालांकडे जा",eyebrow:"★ खरे कॅफे · लाइव्ह नकाशा डेटा",h1a:"तुमचा पुढचा",h1b:"आवडता कॅफे शोधा",heroP:"कोणत्याही परिसराभोवती OpenStreetMap मधून खरे कॅफे — अंतरानुसार क्रमाने, एका टॅपमध्ये दिशा. खोटी रेटिंग नाही, बनावट जागा नाही.",doodle:"खारघरपासून सुरुवात करा, किंवा तुमचा परिसर शोधा ↓",areaLbl:"परिसर शोधा",areaPh:"उदा. खारघर, वांद्रे, कोरेगाव पार्क",search:"शोधा",nearMe:"माझे लोकेशन वापरा",radius:"शोधाची त्रिज्या",install:"अ‍ॅप इंस्टॉल करा",mapNote:"नकाशा © OpenStreetMap योगदानकर्ते. पिन तुमचे शोध केंद्र दाखवते — अचूक मार्गासाठी कोणत्याही कॅफेवर Directions दाबा.",results:"तुमच्या जवळचे कॅफे",filterLbl:"हे निकाल गाळा",filterPh:"कॅफेचे नाव लिहा…",chipAll:"सर्व",chipFav:"♥ आवडते",chipOutdoor:"बाहेर बसण्याची जागा",chipTakeaway:"टेकअवे",honestT:"प्रामाणिक डेटा टीप ♡",honestP:"कॅफे, वेळा आणि माहिती OpenStreetMap मधून लाइव्ह येते, त्यामुळे प्रत्येक परिसरात कव्हरेज वेगळे असते आणि काही माहिती गहाळ किंवा जुनी असू शकते. आवडते आणि भाषा फक्त या डिव्हाइसवर जतन होतात — काहीही अपलोड होत नाही, खातेही लागत नाही.",installNote:"टीप: ब्राउझरच्या “Add to Home Screen” ने Cafe Finder अ‍ॅपसारखे ठेवा.",madeBy:"खारघरमध्ये प्रेमाने बनवले —",dataBy:"कॅफे डेटा © OpenStreetMap योगदानकर्ते",directions:"Directions",share:"शेअर / कॉपी",fav:"आवडते",details:"तपशील",away:"दूर",unnamed:"नाव नसलेला कॅफे",hours:"उघडण्याची वेळ (OpenStreetMap नुसार)",address:"पत्ता",noAddress:"OpenStreetMap वर पत्ता नाही — Directions पिन अचूक आहे.",phone:"फोन",website:"वेबसाइट",cuisine:"खाद्यप्रकार",loading:"खरे कॅफे शोधत आहोत —",found:"कॅफे मिळाले —",within:"त्रिज्येत",none:"इथे अजून कॅफे मिळाला नाही",noneP:"या त्रिज्येत OpenStreetMap वर कॅफे नोंदवलेला नाही. मोठी त्रिज्या किंवा जवळच्या परिसराचे नाव वापरून पहा — कव्हरेज जागेनुसार बदलते.",bigger:"5 km वापरून पहा",error:"आत्ता कॅफे लोड झाले नाहीत",errorP:"नकाशा डेटा सेवने उत्तर दिले नाही. कनेक्शन तपासून थोड्या वेळाने पुन्हा प्रयत्न करा.",retry:"पुन्हा प्रयत्न करा",noMatch:"या गाळणीशी काही जुळत नाही",noMatchP:"गाळणी काढा किंवा “सर्व” निवडा म्हणजे प्रत्येक कॅफे पुन्हा दिसेल.",favEmpty:"या यादीत अजून आवडते नाहीत",favEmptyP:"कोणत्याही कॅफेवर ♥ दाबून इथे जतन करा. आवडते फक्त या डिव्हाइसवर राहतात.",saved:"आवडत्यांमध्ये जतन झाले ♥",removed:"आवडत्यांमधून काढले",copied:"कॉपी झाले — कुठेही पेस्ट करा ✓",shareFail:"इथे शेअर किंवा कॉपी झाले नाही.",locating:"तुमचे लोकेशन घेत आहोत…",myLoc:"माझे लोकेशन",locFail:"लोकेशन मिळाले नाही. परिसराचे नाव शोधून पहा.",areaFail:"तो परिसर सापडला नाही. शहर जोडून पहा, उदा. “Kharghar, Navi Mumbai”.",typeArea:"आधी परिसराचे नाव लिहा.",slowDown:"एक सेकंद — शोध खूप जलद होत आहे.",wifi:"Wi-Fi",outdoor:"बाहेर बसण्याची जागा",takeaway:"टेकअवे",veg:"शाकाहारी पर्याय",wheelchair:"व्हीलचेअर सुविधा"}
+};
+let lang=localStorage.getItem("cafeFinderLang")||"en";
+if(!I18N[lang])lang="en";
+const t=k=>(I18N[lang]&&I18N[lang][k])||I18N.en[k]||k;
+let center={lat:19.033,lon:73.065,label:"Kharghar, Navi Mumbai"};
+let radius=5000,cafes=[],chip="all",filterText="",current=null,lastSearchAt=0,busy=false;
+let favs={};
+try{favs=JSON.parse(localStorage.getItem("cafeFinderFavsV1")||"{}")||{}}catch(e){favs={}}
+const saveFavs=()=>{try{localStorage.setItem("cafeFinderFavsV1",JSON.stringify(favs))}catch(e){}};
+let toastTimer=null;
+function toast(msg){const el=$("#toast");el.textContent=msg;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2600)}
+function applyLang(){
+ document.documentElement.lang=lang==="hing"?"en":lang;
+ document.querySelectorAll("[data-i18n]").forEach(el=>{el.textContent=t(el.dataset.i18n)});
+ document.querySelectorAll("[data-i18n-ph]").forEach(el=>{el.placeholder=t(el.dataset.i18nPh)});
+ document.querySelectorAll("[data-lang]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===lang)));
+ render();
+}
+document.querySelectorAll("[data-lang]").forEach(b=>b.addEventListener("click",()=>{
+ lang=b.dataset.lang;localStorage.setItem("cafeFinderLang",lang);applyLang();
+}));
+function haversine(a,b,c,d){const R=6371000,p=Math.PI/180;const x=(c-a)*p,y=(d-b)*p;const h=Math.sin(x/2)**2+Math.cos(a*p)*Math.cos(c*p)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+function fmtDist(m){return m<1000?Math.round(m/10)*10+" m":(m/1000).toFixed(m<10000?1:0)+" km"}
+function clean(v,max){return typeof v==="string"?v.slice(0,max||160):""}
+function addressOf(tags){
+ const parts=[tags["addr:housenumber"],tags["addr:street"],tags["addr:suburb"],tags["addr:city"],tags["addr:postcode"]].filter(Boolean).map(v=>clean(v,80));
+ return parts.join(", ");
+}
+function tagChips(tags){
+ const out=[];
+ if(tags.cuisine)out.push(clean(tags.cuisine.replace(/_/g," "),40));
+ if(tags.internet_access==="wlan"||tags.internet_access==="yes")out.push(t("wifi"));
+ if(tags.outdoor_seating==="yes")out.push(t("outdoor"));
+ if(tags.takeaway==="yes"||tags.takeaway==="only")out.push(t("takeaway"));
+ if(tags["diet:vegetarian"]==="yes")out.push(t("veg"));
+ if(tags.wheelchair==="yes")out.push(t("wheelchair"));
+ return out.slice(0,4);
+}
+function directionsUrl(c){return "https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(c.lat+","+c.lon)}
+function updateMap(){
+ const dLat=radius/111320,dLon=radius/(111320*Math.cos(center.lat*Math.PI/180));
+ const bbox=[center.lon-dLon,center.lat-dLat,center.lon+dLon,center.lat+dLat].map(n=>n.toFixed(5)).join(",");
+ $("#mapFrame").src="https://www.openstreetmap.org/export/embed.html?bbox="+bbox+"&layer=mapnik&marker="+center.lat+","+center.lon;
+}
+const ENDPOINTS=["https://lz4.overpass-api.de/api/interpreter","https://overpass-api.de/api/interpreter","https://z.overpass-api.de/api/interpreter"];
+async function fetchCafes(){
+ const q="[out:json][timeout:25];nwr[\"amenity\"=\"cafe\"](around:"+radius+","+center.lat+","+center.lon+");out center tags 80;";
+ let lastErr=null;
+ for(const url of ENDPOINTS){
+  const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),22000);
+  try{
+   const res=await fetch(url,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"data="+encodeURIComponent(q),signal:ctrl.signal});
+   clearTimeout(timer);
+   if(!res.ok)throw new Error("HTTP "+res.status);
+   const data=await res.json();
+   if(!data||!Array.isArray(data.elements))throw new Error("bad data");
+   return data.elements;
+  }catch(e){clearTimeout(timer);lastErr=e}
+ }
+ throw lastErr||new Error("no endpoint");
+}
+function toCafe(el){
+ const tags=el.tags||{};
+ const lat=typeof el.lat==="number"?el.lat:(el.center&&el.center.lat);
+ const lon=typeof el.lon==="number"?el.lon:(el.center&&el.center.lon);
+ if(typeof lat!=="number"||typeof lon!=="number")return null;
+ const c={id:el.type+"/"+el.id,name:clean(tags.name||tags.brand||"",120),lat,lon,
+  address:addressOf(tags),hours:clean(tags.opening_hours||"",120),
+  phone:clean(tags.phone||tags["contact:phone"]||"",30),
+  website:clean(tags.website||tags["contact:website"]||"",200),
+  cuisine:clean((tags.cuisine||"").replace(/_/g," "),60),tags};
+ c.dist=haversine(center.lat,center.lon,lat,lon);
+ return c;
+}
+function setStatus(html){const s=$("#status");s.textContent="";if(html)s.appendChild(html)}
+function statusText(main,strong){
+ const frag=document.createDocumentFragment();
+ frag.appendChild(document.createTextNode(main+" "));
+ const b=document.createElement("strong");b.textContent=strong;frag.appendChild(b);
+ return frag;
+}
+async function load(){
+ if(busy)return;busy=true;
+ $("#searchBtn").disabled=true;$("#locateBtn").disabled=true;
+ setStatus(statusText(t("loading"),center.label+"…"));
+ const list=$("#list");list.textContent="";$("#emptyBox").textContent="";
+ for(let i=0;i<3;i++){const d=document.createElement("div");d.className="skel";d.setAttribute("aria-hidden","true");list.appendChild(d)}
+ updateMap();
+ try{
+  const els=await fetchCafes();
+  const seen=new Set();cafes=[];
+  for(const el of els){const c=toCafe(el);if(c&&!seen.has(c.id)){seen.add(c.id);cafes.push(c)}}
+  cafes.sort((a,b)=>a.dist-b.dist);
+  setStatus(statusText(cafes.length+" "+t("found"),center.label+" · "+t("within")+" "+(radius/1000)+" km"));
+  busy=false;render();
+ }catch(e){
+  cafes=[];list.textContent="";
+  setStatus(statusText(t("error")+".",""));
+  showEmpty("⚠️",t("error"),t("errorP"),t("retry"),()=>load());
+ }finally{busy=false;$("#searchBtn").disabled=false;$("#locateBtn").disabled=false}
+}
+function showEmpty(icon,title,text,btnLabel,onBtn){
+ const box=$("#emptyBox");box.textContent="";
+ const d=document.createElement("div");d.className="empty";
+ const big=document.createElement("div");big.className="big";big.textContent=icon;d.appendChild(big);
+ const h=document.createElement("h3");h.textContent=title;d.appendChild(h);
+ const p=document.createElement("p");p.textContent=text;d.appendChild(p);
+ if(btnLabel&&onBtn){const b=document.createElement("button");b.type="button";b.className="btn primary";b.textContent=btnLabel;b.addEventListener("click",onBtn);d.appendChild(b)}
+ box.appendChild(d);
+}
+function visibleCafes(){
+ let out=cafes.slice();
+ if(chip==="fav")out=out.filter(c=>favs[c.id]);
+ if(chip==="wifi")out=out.filter(c=>c.tags.internet_access==="wlan"||c.tags.internet_access==="yes");
+ if(chip==="outdoor")out=out.filter(c=>c.tags.outdoor_seating==="yes");
+ if(chip==="takeaway")out=out.filter(c=>c.tags.takeaway==="yes"||c.tags.takeaway==="only");
+ if(filterText){const q=filterText.toLowerCase();out=out.filter(c=>(c.name+" "+c.address+" "+c.cuisine).toLowerCase().includes(q))}
+ return out;
+}
+function favButton(c){
+ const b=document.createElement("button");b.type="button";b.className="fav";
+ const on=Boolean(favs[c.id]);
+ b.textContent=on?"♥":"♡";b.setAttribute("aria-pressed",String(on));
+ b.setAttribute("aria-label",(c.name||t("unnamed"))+" — "+t("fav"));
+ b.addEventListener("click",()=>toggleFav(c));
+ return b;
+}
+function toggleFav(c){
+ if(favs[c.id]){delete favs[c.id];toast(t("removed"))}
+ else{favs[c.id]={id:c.id,name:c.name,lat:c.lat,lon:c.lon,address:c.address,hours:c.hours,phone:c.phone,website:c.website,cuisine:c.cuisine};toast(t("saved"))}
+ saveFavs();render();syncDetailFav();
+}
+function render(){
+ const list=$("#list");if(!list)return;list.textContent="";$("#emptyBox").textContent="";
+ if(busy)return;
+ const vis=visibleCafes();
+ if(!vis.length){
+  if(chip==="fav"&&!filterText)showEmpty("♥",t("favEmpty"),t("favEmptyP"),null,null);
+  else if(filterText||chip!=="all")showEmpty("🔎",t("noMatch"),t("noMatchP"),null,null);
+  else if(cafes.length===0)showEmpty("☕",t("none"),t("noneP"),radius<5000?t("bigger"):null,radius<5000?()=>setRadius(5000):null);
+  return;
+ }
+ for(const c of vis){
+  const card=document.createElement("article");card.className="card";
+  const h=document.createElement("h3");h.textContent=c.name||t("unnamed");card.appendChild(h);
+  card.appendChild(favButton(c));
+  const dist=document.createElement("span");dist.className="dist";dist.textContent="📍 "+fmtDist(c.dist)+" "+t("away");card.appendChild(dist);
+  if(c.address){const p=document.createElement("p");p.className="meta";p.textContent="🏠 "+c.address;card.appendChild(p)}
+  if(c.hours){const p=document.createElement("p");p.className="meta";const b=document.createElement("b");b.textContent="🕐 ";p.appendChild(b);p.appendChild(document.createTextNode(c.hours));card.appendChild(p)}
+  const chips=tagChips(c.tags);
+  if(chips.length){const row=document.createElement("div");row.className="tags";for(const x of chips){const s=document.createElement("span");s.className="tag";s.textContent=x;row.appendChild(s)}card.appendChild(row)}
+  const actions=document.createElement("div");actions.className="actions";
+  const dir=document.createElement("a");dir.className="btn primary";dir.href=directionsUrl(c);dir.target="_blank";dir.rel="noopener";dir.textContent="🧭 "+t("directions");actions.appendChild(dir);
+  const det=document.createElement("button");det.type="button";det.className="btn";det.textContent=t("details");det.addEventListener("click",()=>openDetail(c));actions.appendChild(det);
+  card.appendChild(actions);list.appendChild(card);
+ }
+}
+function detailRow(label,value,isLink,href){
+ const row=document.createElement("div");row.className="row";
+ const b=document.createElement("b");b.textContent=label;row.appendChild(b);
+ if(isLink&&href){const a=document.createElement("a");a.href=href;a.textContent=value;a.target="_blank";a.rel="noopener";row.appendChild(a)}
+ else row.appendChild(document.createTextNode(value));
+ return row;
+}
+function safeWeb(u){try{const x=new URL(u);return(x.protocol==="https:"||x.protocol==="http:")?x.href:null}catch(e){return null}}
+function openDetail(c){
+ current=c;
+ $("#dName").textContent=c.name||t("unnamed");
+ $("#dDist").textContent="📍 "+fmtDist(c.dist)+" "+t("away")+" · "+center.label;
+ const body=$("#dBody");body.textContent="";
+ body.appendChild(detailRow(t("address"),c.address||t("noAddress")));
+ if(c.hours)body.appendChild(detailRow(t("hours"),c.hours));
+ if(c.cuisine)body.appendChild(detailRow(t("cuisine"),c.cuisine));
+ const chips=tagChips(c.tags);
+ if(chips.length){const row=document.createElement("div");row.className="tags";for(const x of chips){const s=document.createElement("span");s.className="tag";s.textContent=x;row.appendChild(s)}body.appendChild(row)}
+ if(c.phone){const digits=c.phone.replace(/[^+0-9]/g,"");if(digits.length>=6)body.appendChild(detailRow(t("phone"),c.phone,true,"tel:"+digits))}
+ const web=safeWeb(c.website);
+ if(web)body.appendChild(detailRow(t("website"),web.replace(/^https?:\/\//,""),true,web));
+ $("#dDirections").href=directionsUrl(c);
+ syncDetailFav();
+ const dlg=$("#detailDialog");
+ if(typeof dlg.showModal==="function")dlg.showModal();else dlg.setAttribute("open","");
+}
+function syncDetailFav(){
+ if(!current)return;
+ const on=Boolean(favs[current.id]);
+ $("#dFav").setAttribute("aria-pressed",String(on));
+ $("#dFav").textContent=(on?"♥ ":"♡ ")+t("fav");
+}
+$("#dClose").addEventListener("click",()=>$("#detailDialog").close());
+$("#detailDialog").addEventListener("click",e=>{if(e.target.id==="detailDialog")e.target.close()});
+$("#dFav").addEventListener("click",()=>{if(current)toggleFav(current)});
+$("#dShare").addEventListener("click",async()=>{
+ if(!current)return;
+ const text=(current.name||t("unnamed"))+" — "+fmtDist(current.dist)+" "+t("away")+(current.address?" · "+current.address:"");
+ const url=directionsUrl(current);
+ try{
+  if(navigator.share){await navigator.share({title:current.name||"Cafe Finder",text,url});return}
+  throw new Error("no share");
+ }catch(e){
+  if(e&&e.name==="AbortError")return;
+  try{await navigator.clipboard.writeText(text+"\n"+url);toast(t("copied"))}
+  catch(e2){toast(t("shareFail"))}
+ }
+});
+function setRadius(r){
+ radius=r;
+ document.querySelectorAll("[data-radius]").forEach(b=>b.setAttribute("aria-pressed",String(Number(b.dataset.radius)===r)));
+ load();
+}
+document.querySelectorAll("[data-radius]").forEach(b=>b.addEventListener("click",()=>setRadius(Number(b.dataset.radius))));
+document.querySelectorAll("[data-chip]").forEach(b=>b.addEventListener("click",()=>{
+ chip=b.dataset.chip;
+ document.querySelectorAll("[data-chip]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
+ render();
+}));
+let filterTimer=null;
+$("#filterInput").addEventListener("input",e=>{
+ clearTimeout(filterTimer);
+ filterTimer=setTimeout(()=>{filterText=e.target.value.trim().slice(0,60);render()},180);
+});
+$("#searchForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const q=$("#areaInput").value.trim().replace(/\s+/g," ");
+ if(!q){toast(t("typeArea"));return}
+ if(q.length>80||/[<>{}[\]\\]/.test(q)){toast(t("areaFail"));return}
+ const now=Date.now();
+ if(now-lastSearchAt<1200){toast(t("slowDown"));return}
+ lastSearchAt=now;
+ $("#searchBtn").disabled=true;
+ setStatus(statusText(t("loading"),q+"…"));
+ try{
+  const url="https://nominatim.openstreetmap.org/search?format=json&limit=1&addressdetails=0&q="+encodeURIComponent(q);
+  const res=await fetch(url,{headers:{"Accept":"application/json"}});
+  if(!res.ok)throw new Error("HTTP "+res.status);
+  const data=await res.json();
+  if(!Array.isArray(data)||!data.length){toast(t("areaFail"));setStatus(statusText(t("areaFail"),""));return}
+  const lat=Number(data[0].lat),lon=Number(data[0].lon);
+  if(!isFinite(lat)||!isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180)throw new Error("bad coords");
+  center={lat,lon,label:clean(data[0].display_name||q,90)};
+  load();
+ }catch(err){toast(t("error"));setStatus(statusText(t("error")+".",""))}
+ finally{$("#searchBtn").disabled=false}
+});
+$("#locateBtn").addEventListener("click",()=>{
+ if(!navigator.geolocation){toast(t("locFail"));return}
+ setStatus(statusText(t("locating"),""));
+ navigator.geolocation.getCurrentPosition(pos=>{
+  center={lat:pos.coords.latitude,lon:pos.coords.longitude,label:t("myLoc")};
+  load();
+ },()=>{toast(t("locFail"));setStatus(statusText(t("locFail"),""))},{timeout:10000,maximumAge:60000});
+});
+let deferredInstall=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;$("#installBtn").hidden=false});
+$("#installBtn").addEventListener("click",async()=>{
+ if(!deferredInstall)return;
+ deferredInstall.prompt();
+ try{await deferredInstall.userChoice}catch(e){}
+ deferredInstall=null;$("#installBtn").hidden=true;
+});
+applyLang();
+load();
+</script>
+</body>
+</html>
