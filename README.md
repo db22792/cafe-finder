@@ -65,3 +65,6 @@ python3 -m http.server 8000
 
 ## v8.1 card fix (23 Dec 2026)
 Device check found cafe cards collapsed into unreadable thin strips again. Fixed with a final CSS override block at the end of `brew.css` (stylesheet extracted from `index.html`): `#list.grid` rows fixed 152px, cards fixed 152px height (list view 104px), reveal fallback timer so cards become visible even if IntersectionObserver fails, toolbar subtitle wraps fully. Geometry at 1366x577 leaves room for 2 rows = 6 cards fully visible. Tests 21/21.
+
+## v8.2 card/toolbar fit (23 Dec 2026)
+Device check: light sunset + Spotlight pass, but Directions/Details clipped inside 152px cards, only 3 readable, toolbar search squeezed, dock overlapped window bottom. Fixed in final `brew.css` override: 3-column grid (span-1 cards incl. featured/wide) x 2 rows of 148px cards fully visible at 1366x577, compact card internals (1-line name ellipsis, one-row distance/walk pills, tags hidden in grid/max 2, 30px buttons fully inside), toolbar grid with search input flex:1 min-width:180px and placeholder visible, window bottom above dock with gap. Tests 21/21 (CSS fit/geometry, 22 cards total-network-failure, Spotlight, security headers).
