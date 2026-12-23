@@ -16,7 +16,7 @@ if(!["near","az","open"].includes(sortMode))sortMode="near";
 let viewMode=localStorage.getItem("cafeFinderView")||"grid";
 if(!["grid","list"].includes(viewMode))viewMode="grid";
 let theme="light";
-try{const v5t=localStorage.getItem("brewOSThemeV71");if(v5t==="night")theme="dark";else{if(v5t!=="sunset")localStorage.setItem("brewOSThemeV71","sunset");theme="light"}}catch(e){theme="light"}
+try{if(localStorage.getItem("brewOSThemeV8Migrated")!=="1"){theme="light";localStorage.setItem("brewOSThemeV8","sunset");localStorage.setItem("brewOSThemeV8Migrated","1")}else if(localStorage.getItem("brewOSThemeV8")==="night")theme="dark"}catch(e){theme="light"}
 let favs={},recent=[];
 try{favs=JSON.parse(localStorage.getItem("cafeFinderFavsV1")||"{}")||{}}catch(e){favs={}}
 try{recent=JSON.parse(localStorage.getItem("cafeFinderRecentV1")||"[]")||[]}catch(e){recent=[]}
@@ -56,7 +56,7 @@ document.querySelectorAll("[data-lang]").forEach(b=>b.addEventListener("click",(
 }));
 function toggleTheme(){
  theme=theme==="dark"?"light":"dark";
- try{localStorage.setItem("brewOSThemeV71",theme==="dark"?"night":"sunset")}catch(e){}
+ try{localStorage.setItem("brewOSThemeV8",theme==="dark"?"night":"sunset");localStorage.setItem("brewOSThemeV8Migrated","1")}catch(e){}
  applyTheme();
 }
 
@@ -804,37 +804,55 @@ load();
  }
  const spot=$("#spotlight"),spotInput=$("#spotInput"),spotList=$("#spotList");
  const APPS=[["cafes","🍵","appCafes"],["map","🗺️","navMap"],["favs","♥","navFavs"],["surprise","🎲","navSurprise"],["areas","📍","appAreas"],["recent","🕐","recentT"],["settings","⚙️","appSettings"]];
- function spotRow(icon,label,sub,onClick){
-  const b=document.createElement("button");b.type="button";b.className="spotrow";
-  const i=document.createElement("span");i.textContent=icon;b.appendChild(i);
-  const s=document.createElement("span");s.textContent=label;b.appendChild(s);
+ let spotSel=0;
+ const SPOT_ICON={cafes:"ic-cafes",map:"ic-map",favs:"ic-favs",surprise:"ic-surprise",areas:"ic-areas",recent:"ic-recent",settings:"ic-settings"};
+ function spotRow(icon,label,sub,onClick,iconCls){
+  const b=document.createElement("button");b.type="button";b.className="spotrow";b.setAttribute("role","option");
+  const i=document.createElement("span");i.className="spic "+(iconCls||"ic-cafes");i.textContent=icon;b.appendChild(i);
+  const s=document.createElement("span");s.className="splabel";s.textContent=label;b.appendChild(s);
   if(sub){const m=document.createElement("span");m.className="sub";m.textContent=sub;b.appendChild(m)}
-  b.addEventListener("click",onClick);return b;
+  b.addEventListener("click",onClick);
+  b.addEventListener("mousemove",()=>{const rows=[...spotList.querySelectorAll(".spotrow")];spotSel=rows.indexOf(b);paintSpotSel()});
+  return b;
+ }
+ function paintSpotSel(){
+  if(!spotList)return;
+  const rows=[...spotList.querySelectorAll(".spotrow")];
+  if(spotSel>=rows.length)spotSel=Math.max(0,rows.length-1);
+  rows.forEach((r,i)=>{r.classList.toggle("sel",i===spotSel);r.setAttribute("aria-selected",String(i===spotSel))});
+  if(rows[spotSel])rows[spotSel].scrollIntoView({block:"nearest"});
  }
  function renderSpot(){
-  if(!spotList)return;spotList.textContent="";
+  if(!spotList)return;spotList.textContent="";spotSel=0;
   const q=(spotInput?spotInput.value:"").trim().toLowerCase();
   let shown=0;
   for(const pair of APPS){
    const app=pair[0],label=t(pair[2]);
    if(q&&!(label.toLowerCase().includes(q)||app.includes(q)))continue;
-   spotList.appendChild(spotRow(pair[1],label,"App",()=>{closeSpot();openApp(app)}));shown++;
+   spotList.appendChild(spotRow(pair[1],label,"App",()=>{closeSpot();openApp(app)},SPOT_ICON[app]));shown++;
   }
   const pool=(cafes||[]).filter(c=>!q||(c.name||"").toLowerCase().includes(q)).slice(0,q?8:5);
   for(const c of pool){
-   spotList.appendChild(spotRow("☕",c.name||t("unnamed"),fmtDist(c.dist)+" "+t("away"),()=>{closeSpot();openDetail(c)}));shown++;
+   spotList.appendChild(spotRow("☕",c.name||t("unnamed"),fmtDist(c.dist)+" "+t("away"),()=>{closeSpot();openDetail(c)},"ic-cafes"));shown++;
   }
   if(!shown){
    const d=document.createElement("div");d.className="spotempty";d.textContent=t("noMatch");spotList.appendChild(d);
   }
+  paintSpotSel();
  }
  function openSpot(){
   if(!spot)return;spot.hidden=false;
-  if(spotInput){spotInput.value="";spotInput.placeholder=t("searchWidget")}
+  if(spotInput){spotInput.value="";spotInput.placeholder="Spotlight Search"}
   renderSpot();
-  if(spotInput)setTimeout(()=>spotInput.focus({preventScroll:true}),60);
+  if(spotInput)setTimeout(()=>spotInput.focus({preventScroll:true}),40);
  }
  function closeSpot(){if(spot)spot.hidden=true}
+ if(spotInput)spotInput.addEventListener("keydown",e=>{
+  const rows=spotList?[...spotList.querySelectorAll(".spotrow")]:[];
+  if(e.key==="ArrowDown"){e.preventDefault();spotSel=Math.min(rows.length-1,spotSel+1);paintSpotSel()}
+  else if(e.key==="ArrowUp"){e.preventDefault();spotSel=Math.max(0,spotSel-1);paintSpotSel()}
+  else if(e.key==="Enter"){e.preventDefault();if(rows[spotSel])rows[spotSel].click()}
+ });
  if(searchWidget)searchWidget.addEventListener("click",openSpot);
  const dockSearch=$("#dockSearch");if(dockSearch)dockSearch.addEventListener("click",openSpot);
  if(spotInput)spotInput.addEventListener("input",renderSpot);
