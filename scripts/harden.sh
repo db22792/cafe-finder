@@ -9,7 +9,7 @@
 # no source maps.
 set -eu
 cd "$(dirname "$0")/.."
-HDR='/*! BrewOS v6.2 (c) 2026 Daksh Bisht. All rights reserved. https://cafe-finder-public.vercel.app/ — unauthorised copying/cloning prohibited. Cafe data (c) OpenStreetMap contributors. */'
+HDR='/*! BrewOS v7 (c) 2026 Daksh Bisht. All rights reserved. https://cafe-finder-public.vercel.app/ — unauthorised copying/cloning prohibited. Cafe data (c) OpenStreetMap contributors. */'
 node scripts/split-core.js
 npx --yes terser .i18n.tmp.js -c -m -o .i18n.min.tmp.js
 printf '%s\n' "$HDR" > i18n.min.js

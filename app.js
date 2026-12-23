@@ -869,3 +869,70 @@ load();
   btn.setAttribute("aria-expanded",String(!panel.hidden));
  });
 })();
+
+/* ---------- v7 macOS-style chrome ---------- */
+(function(){
+ const NAMES={cafes:"Cafes",map:"Map",favs:"Favourites",surprise:"Surprise",areas:"Areas",recent:"Recently Viewed",settings:"Settings"};
+ const appName=$("#menuAppName");
+ const _open=openApp;
+ openApp=function(app){_open(app);if(appName)appName.textContent=NAMES[app]||"Finder";const lp=$("#launchpad");if(lp)lp.hidden=true;};
+ const _close=closeApp;
+ closeApp=function(app){_close(app);if(appName&&focusedApp===app)appName.textContent="Finder";};
+ function closeMenus(){document.querySelectorAll(".menudrop").forEach(d=>d.hidden=true);document.querySelectorAll("[data-menu]").forEach(b=>{b.classList.remove("open");b.setAttribute("aria-expanded","false")})}
+ document.querySelectorAll("[data-menu]").forEach(btn=>{
+  btn.addEventListener("click",e=>{e.stopPropagation();const drop=document.querySelector('[data-drop="'+btn.dataset.menu+'"]');const was=drop&&!drop.hidden;closeMenus();if(drop&&!was){drop.hidden=false;btn.classList.add("open");btn.setAttribute("aria-expanded","true")}});
+  btn.addEventListener("mouseenter",()=>{if(document.querySelector(".menudrop:not([hidden])"))btn.click()});
+ });
+ document.addEventListener("click",closeMenus);
+ function act(a){
+  closeMenus();
+  if(a.startsWith("open:"))openApp(a.slice(5));
+  else if(a==="about"||a==="settings")openApp("settings");
+  else if(a==="spotlight"){const b=$("#dockSearch");if(b)b.click()}
+  else if(a==="launchpad"){const lp=$("#launchpad");if(lp)lp.hidden=false}
+  else if(a==="sleep"){const v=$("#sleepVeil");if(v)v.hidden=false}
+  else if(a==="restart")location.reload();
+  else if(a==="theme")toggleTheme();
+  else if(a.startsWith("view:")){openApp("cafes");const b=document.querySelector('[data-view="'+a.slice(5)+'"]');if(b)b.click()}
+  else if(a.startsWith("win:")&&focusedApp){const w=a.slice(4);if(w==="min")minimiseApp(focusedApp);else if(w==="max")maximiseApp(focusedApp);else if(w==="close")closeApp(focusedApp)}
+ }
+ document.querySelectorAll("[data-act]").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();act(b.dataset.act)}));
+ const lp=$("#launchpad");
+ if(lp)lp.addEventListener("click",e=>{if(e.target===lp)lp.hidden=true});
+ const dl=$("#dockLaunch");if(dl)dl.addEventListener("click",()=>{if(lp)lp.hidden=!lp.hidden});
+ const lps=$("#lpSpot");if(lps)lps.addEventListener("click",()=>{if(lp)lp.hidden=true;const b=$("#dockSearch");if(b)b.click()});
+ const trash=$("#dockTrash");if(trash)trash.addEventListener("click",()=>toast("Trash is empty ☕"));
+ const veil=$("#sleepVeil");if(veil)veil.addEventListener("click",()=>{veil.hidden=true});
+ const wifi=$("#ccWifi");
+ if(wifi)wifi.addEventListener("click",()=>{const on=wifi.getAttribute("aria-pressed")!=="true";wifi.setAttribute("aria-pressed",String(on));const l=$("#ccWifiLabel");if(l)l.textContent=on?"Wi-Fi On":"Wi-Fi Off";toast(on?"Wi-Fi on 📶":"Wi-Fi off (just for fun — cafes still saved)")});
+ document.querySelectorAll("[data-side]").forEach(b=>b.addEventListener("click",()=>openApp(b.dataset.side)));
+ document.querySelectorAll("[data-sidearea]").forEach(b=>b.addEventListener("click",()=>{const chip=document.querySelector('.quickrow [data-area="'+b.dataset.sidearea+'"]');if(chip)chip.click()}));
+ /* menu clock: Wed 23 Dec 8:04 PM */
+ function menuTick(){const el=$("#menuClock");if(!el)return;const n=new Date();const D=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],M=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];let h=n.getHours();const ap=h>=12?"PM":"AM";h=h%12||12;el.textContent=D[n.getDay()]+" "+n.getDate()+" "+M[n.getMonth()]+" "+h+":"+String(n.getMinutes()).padStart(2,"0")+" "+ap}
+ menuTick();setInterval(menuTick,1000);
+ setInterval(()=>{const a=$("#cafesBadge"),b=$("#cafesBadgeDesk");if(a&&b)b.textContent=a.textContent},800);
+ /* dock magnification */
+ const dock=$("#dock"),reduced=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+ if(dock&&!reduced){
+  const btns=[...dock.querySelectorAll("button")];
+  dock.addEventListener("pointermove",e=>{btns.forEach(b=>{const r=b.getBoundingClientRect();const d=Math.abs(e.clientX-(r.left+r.width/2));const s=Math.max(1,1.55-d/130);b.style.transform="scale("+s.toFixed(3)+") translateY("+(-(s-1)*10).toFixed(1)+"px)"})});
+  dock.addEventListener("pointerleave",()=>btns.forEach(b=>b.style.transform=""));
+ }
+ /* window resize handles */
+ document.querySelectorAll(".window").forEach(w=>{
+  const h=document.createElement("span");h.className="resizehandle";h.setAttribute("aria-hidden","true");w.appendChild(h);
+  h.addEventListener("pointerdown",e=>{
+   if(window.innerWidth<=680||w.classList.contains("maximised"))return;
+   e.preventDefault();e.stopPropagation();
+   const r=w.getBoundingClientRect();w.style.left=r.left+"px";w.style.top=r.top+"px";w.style.right="auto";w.style.margin="0";
+   function move(ev){w.style.width=Math.min(Math.max(340,ev.clientX-r.left),window.innerWidth-r.left-8)+"px";w.style.height=Math.min(Math.max(260,ev.clientY-r.top),window.innerHeight-r.top-96)+"px"}
+   function up(){window.removeEventListener("pointermove",move);window.removeEventListener("pointerup",up)}
+   window.addEventListener("pointermove",move);window.addEventListener("pointerup",up);
+  });
+ });
+ document.addEventListener("keydown",e=>{
+  if((e.metaKey||e.ctrlKey)&&["1","2","3"].includes(e.key)){e.preventDefault();openApp(["cafes","map","favs"][Number(e.key)-1])}
+  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="m"&&focusedApp){e.preventDefault();minimiseApp(focusedApp)}
+  if(e.key==="Escape"&&lp&&!lp.hidden){e.stopPropagation();lp.hidden=true}
+ },true);
+})();

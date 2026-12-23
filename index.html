@@ -760,6 +760,93 @@ body.booted .dock{animation:dockRise .6s cubic-bezier(.16,1,.3,1) .18s both}
 .setrow h3{margin-bottom:10px}
 @media (max-width:980px){.home .appgrid{gap:22px var(--sp-4)}}
 @media (max-width:680px){.winbody{padding:var(--sp-4)}.cafesbody{padding:var(--sp-3) var(--sp-4) var(--sp-4)}.toolbar{margin:0 calc(-1*var(--sp-4));padding:10px var(--sp-4)}.home .appgrid{gap:var(--sp-5) 10px}.statusbar{padding:6px var(--sp-4)}}
+
+/* ===== v7 macOS-style chrome (inspired-by, BrewOS branding) ===== */
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.wallpaper{background:radial-gradient(120% 90% at 15% 0%,#ffd9a0 0%,transparent 50%),radial-gradient(110% 100% at 85% 10%,#ff8fb2 0%,transparent 55%),linear-gradient(160deg,#3b2a6d 0%,#8e3a7d 34%,#e85d75 62%,#ff9e5e 85%,#ffd29d 100%)}
+.wallpaper img{opacity:.55;mix-blend-mode:soft-light}
+.statusbar{height:30px;padding:0 14px;gap:4px;background:rgba(255,251,248,.55);backdrop-filter:blur(22px) saturate(1.6);-webkit-backdrop-filter:blur(22px) saturate(1.6);border-bottom:1px solid rgba(255,255,255,.35);box-shadow:0 1px 12px rgba(60,20,60,.12);font-size:13px;color:#2b2135;z-index:900}
+html[data-theme="dark"] .statusbar{background:rgba(30,24,44,.55);color:#f5eefc}
+.menubtn{background:none;border:0;font:inherit;color:inherit;padding:3px 9px;border-radius:5px;cursor:pointer;white-space:nowrap}
+.menubtn:hover,.menubtn.open{background:rgba(120,80,160,.18)}
+.menubtn.appname{font-weight:700}
+.menubtn .brewlogo{width:17px;height:17px;vertical-align:-3px;border-radius:4px}
+.menuwrap{position:relative}
+.menudrop{position:absolute;top:26px;left:0;min-width:210px;padding:5px;border-radius:10px;background:rgba(255,252,250,.82);backdrop-filter:blur(26px) saturate(1.7);-webkit-backdrop-filter:blur(26px) saturate(1.7);border:1px solid rgba(0,0,0,.08);box-shadow:0 14px 44px rgba(40,10,50,.28);z-index:950}
+html[data-theme="dark"] .menudrop{background:rgba(42,34,60,.85)}
+.menudrop button{display:flex;justify-content:space-between;width:100%;text-align:left;background:none;border:0;font:inherit;font-size:13px;color:inherit;padding:5px 10px;border-radius:6px;cursor:pointer}
+.menudrop button:hover{background:#e85d75;color:#fff}
+.menudrop hr{border:0;border-top:1px solid rgba(120,90,140,.25);margin:5px 8px}
+.menudrop .sc{opacity:.55;font-size:12px}
+.osdate{display:none}
+.ccbtn{background:none;border:0;font:inherit;color:inherit;display:flex;gap:12px;align-items:center;padding:3px 8px;border-radius:5px;cursor:pointer}
+.ccbtn:hover{background:rgba(120,80,160,.18)}
+.glyphs{font-size:12px;letter-spacing:2px}
+#menuClock{font-weight:500;white-space:nowrap}
+.home{padding-top:54px}
+.homeclock{position:absolute;top:52px;left:26px;text-align:left;opacity:.96}
+#homeClock{font-size:44px;font-weight:700;letter-spacing:-.5px;text-shadow:0 2px 18px rgba(70,20,70,.35)}
+#homeDate{font-size:15px;font-weight:600}
+.hometag{font-size:13px;opacity:.9}
+.home .appgrid{display:none}
+.desktopicons{position:absolute;top:48px;right:18px;display:flex;flex-direction:column;gap:18px;z-index:5}
+.dicon{background:none;border:0;color:#fff;font:inherit;font-size:12px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;width:78px;text-shadow:0 1px 6px rgba(50,10,60,.6)}
+.dicon .ic{width:52px;height:52px;border-radius:13px;display:grid;place-items:center;font-size:26px;background:rgba(255,255,255,.28);backdrop-filter:blur(14px);box-shadow:0 6px 18px rgba(60,20,70,.28),inset 0 1px 0 rgba(255,255,255,.6);position:relative}
+.dicon .ic img{width:52px;height:52px;border-radius:13px}
+.dicon:focus-visible .ic,.dicon:hover .ic{outline:2px solid rgba(255,255,255,.85)}
+.homefoot{position:absolute;left:26px;bottom:96px;color:rgba(255,255,255,.92);font-size:12px;text-shadow:0 1px 6px rgba(50,10,60,.6)}
+.window{border-radius:12px;border:1px solid rgba(0,0,0,.14);box-shadow:0 24px 70px rgba(35,8,45,.42),0 4px 18px rgba(35,8,45,.22);overflow:hidden;background:rgba(255,253,251,.94);backdrop-filter:blur(24px) saturate(1.5);-webkit-backdrop-filter:blur(24px) saturate(1.5)}
+html[data-theme="dark"] .window{background:rgba(34,27,50,.94)}
+.window:not(.focused){box-shadow:0 12px 36px rgba(35,8,45,.26)}
+.window:not(.focused) .titlebar{opacity:.62}
+.titlebar{height:40px;min-height:40px;padding:0 14px;display:flex;align-items:center;position:relative;background:linear-gradient(rgba(255,255,255,.5),rgba(255,255,255,.18));border-bottom:1px solid rgba(120,90,140,.16);cursor:grab}
+.titlebar:active{cursor:grabbing}
+.wintitle{position:absolute;left:50%;transform:translateX(-50%);font-size:13.5px;font-weight:600;pointer-events:none;white-space:nowrap}
+.wintitle .brewlogo{width:16px;height:16px;vertical-align:-3px;border-radius:4px}
+.lights{display:flex;gap:8px;z-index:2}
+.light{width:12px;height:12px;border-radius:50%;border:1px solid rgba(0,0,0,.14);padding:0;cursor:pointer;position:relative;font-size:9px;line-height:12px;color:rgba(0,0,0,.55)}
+.close-b{background:#ff5f57}.min-b{background:#febc2e}.max-b{background:#28c840}
+.lights:hover .close-b::after{content:"✕";position:absolute;inset:0;display:grid;place-items:center}
+.lights:hover .min-b::after{content:"−";position:absolute;inset:0;display:grid;place-items:center}
+.lights:hover .max-b::after{content:"⤢";position:absolute;inset:0;display:grid;place-items:center;font-size:8px}
+.window:not(.focused) .light{background:#d8d2dc}
+.resizehandle{position:absolute;right:2px;bottom:2px;width:18px;height:18px;cursor:nwse-resize;z-index:6;opacity:.35}
+.resizehandle::after{content:"";position:absolute;right:3px;bottom:3px;width:9px;height:9px;border-right:2px solid #9a8aa8;border-bottom:2px solid #9a8aa8;border-radius:2px}
+.cafesbody{display:grid;grid-template-columns:172px 1fr;grid-template-rows:auto auto 1fr;column-gap:0;padding:0!important}
+.cafesbody .toolbar{grid-column:2}
+.cafesbody .filterpanel{grid-column:2}
+.cafesbody #list,.cafesbody #emptyBox{grid-column:2;padding:14px 16px;overflow:auto}
+.finderbar{grid-row:1/4;grid-column:1;background:rgba(246,238,248,.72);backdrop-filter:blur(18px);border-right:1px solid rgba(120,90,140,.15);padding:14px 10px;font-size:13px}
+html[data-theme="dark"] .finderbar{background:rgba(44,35,64,.72)}
+.finderbar h4{font-size:11px;text-transform:uppercase;letter-spacing:.06em;opacity:.55;margin:12px 8px 5px}
+.finderbar h4:first-child{margin-top:0}
+.finderbar button{display:flex;gap:8px;align-items:center;width:100%;text-align:left;background:none;border:0;font:inherit;color:inherit;padding:5px 8px;border-radius:6px;cursor:pointer}
+.finderbar button:hover{background:rgba(232,93,117,.16)}
+.dock{bottom:10px;padding:7px 9px;gap:6px;border-radius:22px;background:rgba(255,251,248,.42);backdrop-filter:blur(26px) saturate(1.7);-webkit-backdrop-filter:blur(26px) saturate(1.7);border:1px solid rgba(255,255,255,.5);box-shadow:0 16px 44px rgba(45,12,55,.34),inset 0 1px 0 rgba(255,255,255,.65);align-items:flex-end}
+.dock button{position:relative;background:none;border:0;padding:0;cursor:pointer;transform-origin:bottom center;transition:transform .16s ease}
+.dock .ic{width:50px;height:50px;border-radius:13px;display:grid;place-items:center;font-size:26px;box-shadow:0 5px 14px rgba(60,20,70,.26),inset 0 1px 0 rgba(255,255,255,.65),inset 0 -8px 14px rgba(255,255,255,.18)}
+.dock .ic img{width:50px;height:50px;border-radius:13px}
+.dock .dot{position:absolute;left:50%;bottom:-5px;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:rgba(40,25,55,.75);opacity:0}
+.dock button.running .dot{opacity:1}
+.docksep{width:1px;height:44px;background:rgba(80,55,100,.32);margin:0 3px;align-self:center}
+.docktip{position:absolute;bottom:calc(100% + 12px);left:50%;transform:translateX(-50%);background:rgba(250,247,252,.88);backdrop-filter:blur(14px);color:#2b2135;font-size:12.5px;font-weight:500;padding:3px 10px;border-radius:7px;box-shadow:0 6px 20px rgba(40,10,50,.25);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .14s}
+.dock button:hover .docktip{opacity:1}
+.spotlight{background:rgba(40,18,55,.18);backdrop-filter:blur(6px)}
+.spotbox{border-radius:16px;background:rgba(252,250,253,.82);backdrop-filter:blur(30px) saturate(1.7);box-shadow:0 28px 80px rgba(35,8,45,.45);border:1px solid rgba(255,255,255,.6)}
+.launchpad{position:fixed;inset:0;z-index:880;background:rgba(70,30,80,.34);backdrop-filter:blur(34px) saturate(1.5);-webkit-backdrop-filter:blur(34px) saturate(1.5);display:grid;place-items:center}
+.launchpad[hidden]{display:none}
+.lpgrid{display:grid;grid-template-columns:repeat(4,104px);gap:34px 26px}
+.lpgrid .dicon{width:104px;font-size:13.5px}
+.lpgrid .dicon .ic{width:72px;height:72px;border-radius:18px;font-size:36px}
+.lpgrid .dicon .ic img{width:72px;height:72px;border-radius:18px}
+.controlcentre{top:38px;right:10px;border-radius:18px;background:rgba(252,250,253,.78);backdrop-filter:blur(30px) saturate(1.7);box-shadow:0 22px 60px rgba(35,8,45,.4);border:1px solid rgba(255,255,255,.55)}
+.toast{top:42px;right:12px;bottom:auto;left:auto;transform:translateY(-8px);border-radius:14px;background:rgba(252,250,253,.88);backdrop-filter:blur(24px);color:#2b2135;box-shadow:0 16px 44px rgba(35,8,45,.34);border:1px solid rgba(255,255,255,.6);max-width:min(340px,86vw)}
+.toast.show{transform:none}
+.sleepveil{position:fixed;inset:0;background:#050308;z-index:2000;display:grid;place-items:center;color:#8d7fa3;font-size:14px;cursor:pointer}
+.sleepveil[hidden]{display:none}
+@media (max-width:820px){.cafesbody{grid-template-columns:1fr}.finderbar{grid-row:auto;grid-column:1;display:flex;gap:4px;overflow-x:auto;padding:8px}.finderbar h4{display:none}.finderbar button{width:auto;white-space:nowrap}.cafesbody .toolbar,.cafesbody .filterpanel,.cafesbody #list,.cafesbody #emptyBox{grid-column:1}}
+@media (max-width:680px){.menubtn:not(.appname):not(.logomenu){display:none}.homeclock{top:44px;left:18px}#homeClock{font-size:34px}.desktopicons{top:118px;right:10px;gap:12px}.dicon{width:64px}.dicon .ic{width:46px;height:46px}.dicon .ic img{width:46px;height:46px}.dock .ic{width:42px;height:42px;font-size:22px}.dock .ic img{width:42px;height:42px}.lpgrid{grid-template-columns:repeat(3,92px);gap:26px 14px}.homefoot{display:none}}
+@media (prefers-reduced-motion:reduce){.dock button{transition:none}}
 </style>
 </head>
 <body>
@@ -769,13 +856,38 @@ body.booted .dock{animation:dockRise .6s cubic-bezier(.16,1,.3,1) .18s both}
  <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
 </div>
 
-<header class="statusbar">
- <span class="osname"><img class="brewlogo" src="icon.svg" alt="" width="512" height="512"> Brew<span class="finder">OS</span></span>
+<header class="statusbar" role="menubar" aria-label="Menu bar">
+ <span class="menuwrap"><button type="button" class="menubtn logomenu" data-menu="brew" aria-haspopup="true" aria-expanded="false" aria-label="BrewOS menu"><img class="brewlogo" src="icon.svg" alt="" width="512" height="512"></button><span class="menudrop" data-drop="brew" hidden>
+  <button type="button" data-act="about">About BrewOS</button><hr>
+  <button type="button" data-act="settings">Settings…</button>
+  <button type="button" data-act="launchpad">Launchpad</button><hr>
+  <button type="button" data-act="sleep">Sleep</button>
+  <button type="button" data-act="restart">Restart…</button></span></span>
+ <button type="button" class="menubtn appname" id="menuAppName">Finder</button>
+ <span class="menuwrap"><button type="button" class="menubtn" data-menu="file" aria-haspopup="true" aria-expanded="false">File</button><span class="menudrop" data-drop="file" hidden>
+  <button type="button" data-act="open:cafes">Open Cafes <span class="sc">⌘1</span></button>
+  <button type="button" data-act="open:map">Open Map <span class="sc">⌘2</span></button>
+  <button type="button" data-act="open:favs">Open Favourites <span class="sc">⌘3</span></button></span></span>
+ <span class="menuwrap"><button type="button" class="menubtn" data-menu="edit" aria-haspopup="true" aria-expanded="false">Edit</button><span class="menudrop" data-drop="edit" hidden>
+  <button type="button" data-act="spotlight">Search / Spotlight <span class="sc">⌘K</span></button>
+  <button type="button" data-act="open:recent">Recently Viewed</button></span></span>
+ <span class="menuwrap"><button type="button" class="menubtn" data-menu="view" aria-haspopup="true" aria-expanded="false">View</button><span class="menudrop" data-drop="view" hidden>
+  <button type="button" data-act="view:grid">as Grid</button>
+  <button type="button" data-act="view:list">as List</button><hr>
+  <button type="button" data-act="theme">Dark / Light</button>
+  <button type="button" data-act="launchpad">Launchpad</button></span></span>
+ <span class="menuwrap"><button type="button" class="menubtn" data-menu="window" aria-haspopup="true" aria-expanded="false">Window</button><span class="menudrop" data-drop="window" hidden>
+  <button type="button" data-act="win:min">Minimise <span class="sc">⌘M</span></button>
+  <button type="button" data-act="win:max">Zoom</button>
+  <button type="button" data-act="win:close">Close <span class="sc">⌘W</span></button></span></span>
+ <span class="menuwrap"><button type="button" class="menubtn" data-menu="help" aria-haspopup="true" aria-expanded="false">Help</button><span class="menudrop" data-drop="help" hidden>
+  <button type="button" data-act="about">Honest Data Note</button>
+  <button type="button" data-act="open:surprise">Surprise Me</button></span></span>
  <span class="osdate" id="osDate"></span>
  <div class="spacer"></div>
  <button type="button" class="ccbtn" id="ccBtn" aria-haspopup="true" aria-expanded="false" aria-label="Control Centre">
-  <span class="glyphs" aria-hidden="true">📶 📡 🔋</span>
-  <span class="clockwrap" id="osClock">--:--</span>
+  <span class="glyphs" aria-hidden="true">📶 🔋</span><span aria-hidden="true">🎛️</span>
+  <span id="menuClock">Wed 23 Dec 8:04 PM</span><span class="clockwrap" id="osClock" hidden>--:--</span>
  </button>
 </header>
 
@@ -783,7 +895,7 @@ body.booted .dock{animation:dockRise .6s cubic-bezier(.16,1,.3,1) .18s both}
  <div class="logo" aria-hidden="true"><img class="brewlogo" src="icon.svg" alt="" width="512" height="512"></div>
  <h2>Brew<span class="finder">OS</span></h2><p class="boottag">Find your next favourite cafe</p>
  <div class="bootbar" aria-hidden="true"><i></i></div>
- <small>v6.2 · tap to skip</small>
+ <small>v7 · tap to skip</small>
 </div>
 
 <div class="spotlight" id="spotlight" hidden>
@@ -797,6 +909,7 @@ body.booted .dock{animation:dockRise .6s cubic-bezier(.16,1,.3,1) .18s both}
  <h3>🎛️ Control Centre</h3>
  <div class="ccgrid">
   <button type="button" id="ccDark" aria-pressed="false"><span class="ccic">🌙</span><span id="ccDarkLabel">Dark mode</span></button>
+  <button type="button" id="ccWifi" aria-pressed="true"><span class="ccic">📶</span><span id="ccWifiLabel">Wi-Fi On</span></button>
   <button type="button" id="ccSurprise"><span class="ccic">🎲</span><span data-i18n="navSurprise">Surprise</span></button>
   <button type="button" id="ccMap"><span class="ccic">🗺️</span><span data-i18n="navMap">Map</span></button>
   <button type="button" id="ccFavs"><span class="ccic">♥</span><span data-i18n="navFavs">Favourites</span></button>
@@ -818,8 +931,24 @@ body.booted .dock{animation:dockRise .6s cubic-bezier(.16,1,.3,1) .18s both}
   <button type="button" class="appicon" data-open="recent"><span class="ic ic-recent">🕐</span><span data-i18n="recentT">Recently viewed</span></button>
   <button type="button" class="appicon" data-open="settings"><span class="ic ic-settings">⚙️</span><span data-i18n="appSettings">Settings</span></button>
  </nav>
- <p class="homefoot"><span data-i18n="madeBy">Made with love in Kharghar by</span> Daksh Bisht · <b>v6.2 · 23 Dec 2026</b> · © 2026 Daksh Bisht</p>
+ <p class="homefoot"><span data-i18n="madeBy">Made with love in Kharghar by</span> Daksh Bisht · <b>v7 · 23 Dec 2026</b> · © 2026 Daksh Bisht</p>
+ <nav class="desktopicons" aria-label="Desktop">
+  <button type="button" class="dicon" data-open="cafes"><span class="ic"><img src="icon.svg" alt="" width="512" height="512"><span class="badge" id="cafesBadgeDesk">22</span></span>Cafes</button>
+  <button type="button" class="dicon" data-open="map"><span class="ic ic-map">🗺️</span>Map</button>
+  <button type="button" class="dicon" data-open="settings"><span class="ic">📄</span>README</button>
+ </nav>
 </main>
+<div class="launchpad" id="launchpad" hidden role="dialog" aria-label="Launchpad"><div class="lpgrid">
+ <button type="button" class="dicon" data-open="cafes"><span class="ic"><img src="icon.svg" alt="" width="512" height="512"></span>Cafes</button>
+ <button type="button" class="dicon" data-open="map"><span class="ic ic-map">🗺️</span>Map</button>
+ <button type="button" class="dicon" data-open="favs"><span class="ic ic-favs">♥</span>Favourites</button>
+ <button type="button" class="dicon" data-open="surprise"><span class="ic ic-surprise">🎲</span>Surprise</button>
+ <button type="button" class="dicon" data-open="areas"><span class="ic ic-areas">📍</span>Areas</button>
+ <button type="button" class="dicon" data-open="recent"><span class="ic ic-recent">🕐</span>Recently viewed</button>
+ <button type="button" class="dicon" data-open="settings"><span class="ic ic-settings">⚙️</span>Settings</button>
+ <button type="button" class="dicon" id="lpSpot"><span class="ic ic-search">🔎</span>Spotlight</button>
+</div></div>
+<div class="sleepveil" id="sleepVeil" hidden>BrewOS is sleeping — tap to wake ☕</div>
 
 <!-- Cafes app (home first: opens on tap) -->
 <section class="window win-cafes" data-app="cafes" aria-label="Cafes" style="z-index:31" hidden>
@@ -832,6 +961,19 @@ body.booted .dock{animation:dockRise .6s cubic-bezier(.16,1,.3,1) .18s both}
   <span class="wintitle"><img class="brewlogo" src="icon.svg" alt="" width="512" height="512"> <span data-i18n="appCafes">Cafes</span></span>
  </div>
  <div class="winbody cafesbody">
+  <aside class="finderbar" aria-label="Cafes sidebar">
+   <h4>Favourites</h4>
+   <button type="button" data-side="favs">♥ Favourites</button>
+   <button type="button" data-side="recent">🕐 Recents</button>
+   <button type="button" data-side="surprise">🎲 Surprise</button>
+   <h4>Areas</h4>
+   <button type="button" data-sidearea="Kharghar">📍 Kharghar</button>
+   <button type="button" data-sidearea="Belapur">📍 Belapur</button>
+   <button type="button" data-sidearea="Nerul">📍 Nerul</button>
+   <button type="button" data-sidearea="Seawoods">📍 Seawoods</button>
+   <button type="button" data-sidearea="Kamothe">📍 Kamothe</button>
+   <button type="button" data-sidearea="Panvel">📍 Panvel</button>
+  </aside>
   <div class="toolbar" id="results">
    <div class="tooltitle"><h2 id="resultsTitle" data-i18n="results">Cafes near you</h2><p class="status" id="status" role="status" aria-live="polite"></p></div>
    <form id="searchForm" novalidate>
@@ -1008,7 +1150,7 @@ body.booted .dock{animation:dockRise .6s cubic-bezier(.16,1,.3,1) .18s both}
   <span class="wintitle">⚙️ <span data-i18n="appSettings">Settings</span></span>
  </div>
  <div class="winbody">
-  <div class="setrow aboutrow"><img class="brewlogo" src="icon.svg" alt="" width="512" height="512"><div><h3>BrewOS</h3><p class="meta">Find your next favourite cafe · v6.2 · 23 Dec 2026</p></div></div>
+  <div class="setrow aboutrow"><img class="brewlogo" src="icon.svg" alt="" width="512" height="512"><div><h3>BrewOS</h3><p class="meta">Find your next favourite cafe · v7 · 23 Dec 2026</p></div></div>
   <div class="setrow">
    <h3>🌐 Language / भाषा</h3>
    <div class="lang">
@@ -1033,20 +1175,23 @@ body.booted .dock{animation:dockRise .6s cubic-bezier(.16,1,.3,1) .18s both}
    <img data-photo="interior" alt="" width="720" height="900" loading="lazy">
   </div>
   <footer>
-   <p><span data-i18n="madeBy">Made with love in Kharghar by</span> <a href="https://daksh-bisht-portfolio.vercel.app/" target="_blank" rel="noopener">Daksh Bisht</a> · <span data-i18n="dataBy">Cafe data © OpenStreetMap contributors</span> · <b>v6.2 · 23 Dec 2026</b></p>
+   <p><span data-i18n="madeBy">Made with love in Kharghar by</span> <a href="https://daksh-bisht-portfolio.vercel.app/" target="_blank" rel="noopener">Daksh Bisht</a> · <span data-i18n="dataBy">Cafe data © OpenStreetMap contributors</span> · <b>v7 · 23 Dec 2026</b></p>
   </footer>
  </div>
 </section>
 
-<nav class="dock" aria-label="Dock">
- <button type="button" data-open="cafes" data-dock="cafes" aria-label="Cafes"><span class="ic ic-cafes ic-logo"><img class="brewlogo" src="icon.svg" alt="" width="512" height="512"></span><span class="dot"></span></button>
- <button type="button" id="dockSearch" aria-label="Spotlight search"><span class="ic ic-search">🔎</span><span class="dot"></span></button>
- <button type="button" data-open="map" data-dock="map" aria-label="Map"><span class="ic ic-map">🗺️</span><span class="dot"></span></button>
- <button type="button" data-open="favs" data-dock="favs" aria-label="Favourites"><span class="ic ic-favs">♥</span><span class="dot"></span></button>
- <button type="button" data-open="surprise" data-dock="surprise" aria-label="Surprise"><span class="ic ic-surprise">🎲</span><span class="dot"></span></button>
- <button type="button" data-open="areas" data-dock="areas" aria-label="Areas"><span class="ic ic-areas">📍</span><span class="dot"></span></button>
- <button type="button" data-open="recent" data-dock="recent" aria-label="Recently viewed"><span class="ic ic-recent">🕐</span><span class="dot"></span></button>
- <button type="button" data-open="settings" data-dock="settings" aria-label="Settings"><span class="ic ic-settings">⚙️</span><span class="dot"></span></button>
+<nav class="dock" id="dock" aria-label="Dock">
+ <button type="button" id="dockLaunch" aria-label="Launchpad"><span class="ic" style="background:linear-gradient(145deg,#c9c2d4,#8d84a3)">▦</span><span class="docktip">Launchpad</span><span class="dot"></span></button>
+ <button type="button" data-open="cafes" data-dock="cafes" aria-label="Cafes"><span class="docktip">Cafes</span><span class="ic ic-cafes ic-logo"><img class="brewlogo" src="icon.svg" alt="" width="512" height="512"></span><span class="dot"></span></button>
+ <button type="button" id="dockSearch" aria-label="Spotlight search"><span class="docktip">Spotlight</span><span class="ic ic-search">🔎</span><span class="dot"></span></button>
+ <button type="button" data-open="map" data-dock="map" aria-label="Map"><span class="docktip">Map</span><span class="ic ic-map">🗺️</span><span class="dot"></span></button>
+ <button type="button" data-open="favs" data-dock="favs" aria-label="Favourites"><span class="docktip">Favourites</span><span class="ic ic-favs">♥</span><span class="dot"></span></button>
+ <button type="button" data-open="surprise" data-dock="surprise" aria-label="Surprise"><span class="docktip">Surprise</span><span class="ic ic-surprise">🎲</span><span class="dot"></span></button>
+ <button type="button" data-open="areas" data-dock="areas" aria-label="Areas"><span class="docktip">Areas</span><span class="ic ic-areas">📍</span><span class="dot"></span></button>
+ <button type="button" data-open="recent" data-dock="recent" aria-label="Recently viewed"><span class="docktip">Recently viewed</span><span class="ic ic-recent">🕐</span><span class="dot"></span></button>
+ <button type="button" data-open="settings" data-dock="settings" aria-label="Settings"><span class="docktip">Settings</span><span class="ic ic-settings">⚙️</span><span class="dot"></span></button>
+ <span class="docksep" aria-hidden="true"></span>
+ <button type="button" id="dockTrash" aria-label="Trash"><span class="ic" style="background:linear-gradient(145deg,#e8e4ee,#b9b2c6)">🗑️</span><span class="docktip">Trash</span><span class="dot"></span></button>
 </nav>
 
 <dialog id="detailDialog" aria-labelledby="dName">
