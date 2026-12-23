@@ -7,7 +7,7 @@ Find your next favourite cafe — real cafes near any area, sorted by distance, 
 
 ## What it does
 
-- **Live real data** — cafes come from OpenStreetMap via the Overpass API (`amenity=cafe`), with fallback mirrors. No fake ratings, prices or made-up places.
+- **Live real data** — cafes come from OpenStreetMap via the Overpass API (`amenity=cafe`). A same-origin Vercel serverless proxy (`api/cafes.js`) races several Overpass mirrors server-side, so browser blocking of Overpass domains cannot break loading; the browser also falls back to direct mirrors raced in parallel, and shows the last saved list (labelled with its time) if the live service is down. No fake ratings, prices or made-up places.
 - **Search any area** — area name search via Nominatim geocoding, or **Use my location** (browser geolocation, only when you tap it).
 - **Radius selector** — 1 km / 2 km / 5 km, results sorted by distance with distance shown.
 - **Embedded OpenStreetMap** centred on your search, plus **Google Maps directions** for every cafe.
@@ -33,12 +33,12 @@ Find your next favourite cafe — real cafes near any area, sorted by distance, 
 
 ## Tech
 
-Vanilla HTML/CSS/JavaScript in a single `index.html` (+ `manifest.json`, `icon.svg`). No framework, no build step.
+Vanilla HTML/CSS/JavaScript in a single `index.html` (+ `manifest.json`, `icon.svg`), plus one Vercel serverless function `api/cafes.js` (strict lat/lon/radius validation, mirror racing, CDN cache headers, best-effort rate limit). No framework, no build step.
 Data: © OpenStreetMap contributors (ODbL) via Overpass API and Nominatim.
 
 ## Run locally
 
-Open `index.html` in a browser, or serve the folder:
+Serve the folder (the `/api/cafes` proxy needs Vercel or `vercel dev`; without it the page falls back to direct Overpass mirrors):
 
 ```sh
 python3 -m http.server 8000
